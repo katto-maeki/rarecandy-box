@@ -349,11 +349,11 @@ function findEvolutionNode(chainNode, targetName) {
   return null;
 }
 
-// Formas de "vitrina" (Totem, etc.) que no son evoluciones elegibles por el
-// entrenador: aparecen como variedad de la especie en PokeAPI pero no deben
-// ofrecerse como destino de evolución.
+// Formas de "vitrina" (Totem, Pikachu con gorra o disfraz) que no son evoluciones
+// elegibles por el entrenador: aparecen como variedad de la especie en PokeAPI
+// pero no deben ofrecerse como destino de evolución (Pichu -> solo Pikachu).
 function isShowcaseVariety(vName) {
-  return vName.includes("totem");
+  return vName.includes("totem") || vName.startsWith("pikachu-");
 }
 
 // Mega Evolución / Gigamax NO están disponibles como evolución en la caja
@@ -378,6 +378,10 @@ const REGION_EXCLUSIVE_BRANCH = {
   "farfetchd-galar": ["sirfetchd"],
   "zigzagoon-galar": ["linoone-galar"],
   "linoone-galar": ["obstagoon"],
+  "mr-mime-galar": ["mr-rime"],
+  "sneasel-hisui": ["sneasler"],
+  "qwilfish-hisui": ["overqwil"],
+  "wooper-paldea": ["clodsire"],
 };
 
 // Triggers de PokeAPI que no son "subir de nivel" ni "usar objeto": intercambio,
@@ -522,9 +526,19 @@ async function getEvolutionOptions(pokemonId, pokemonName) {
           // Si no aplica ninguno de los dos casos anteriores, es una forma
           // sin sufijo de región (evolución exclusiva ya validada arriba,
           // o la rama común): se acepta.
+        } else if (regionSuffix && speciesData.varieties.some(
+          (v) => getRegionSuffix(v.pokemon.name) === regionSuffix && !v.pokemon.name.endsWith("-cap")
+        )) {
+          // La especie actual tiene su propia forma de esa región, así que el
+          // destino regional es solo de esa línea (Ninetales Alola viene de
+          // Vulpix Alola): un Vulpix normal no puede llegar a él. Pikachu
+          // Gorra Alola no cuenta: es una gorra, no una forma regional, y
+          // Pikachu sí evoluciona a Raichu Alola.
+          continue;
         }
 
-        // Si el pokémon actual es la forma base, mostramos tanto la
+        // Si el pokémon actual es la forma base y su especie no tiene forma
+        // de esa región (Pikachu -> Raichu Alola), mostramos tanto la
         // evolución normal como la variante regional (esta última exige
         // Pasaporte Regional; antes se ocultaba directamente y por eso
         // nunca se podía elegir aunque se tuviera el ítem).
