@@ -51,6 +51,12 @@
 
       <main class="admin-main">
         <div class="admin-panel">
+          <div class="admin-view-tabs" role="tablist">
+            <button type="button" class="admin-view-tab active" role="tab" aria-selected="true" data-admin-tab="directory"><i class="fa fa-users"></i> Directorio</button>
+            <button type="button" class="admin-view-tab" role="tab" aria-selected="false" data-admin-tab="sightings"><i class="fa fa-paw"></i> Avistamientos</button>
+          </div>
+
+          <div class="admin-view" data-admin-view="directory">
           <div class="admin-header-row" style="display:flex; justify-content:space-between; align-items:center;">
             <div>
                 <h1 class="admin-page-title">Directorio de Entrenadores</h1>
@@ -120,6 +126,52 @@
               </div>
             </div>
           </section>
+          </div>
+
+          <div class="admin-view hidden" data-admin-view="sightings">
+            <div class="admin-header-row av-header-row">
+              <div>
+                <h1 class="admin-page-title">Generador de avistamientos</h1>
+                <p class="admin-page-subtitle">Cada clic realiza una tirada nueva e independiente.</p>
+              </div>
+              <div class="av-subtabs" role="tablist">
+                <button type="button" class="av-subtab active" role="tab" aria-selected="true" data-av-tab="generator">Generador</button>
+                <button type="button" class="av-subtab" role="tab" aria-selected="false" data-av-tab="history">Historial</button>
+              </div>
+            </div>
+
+            <div class="av-panel" data-av-panel="generator">
+              <div class="av-card">
+                <div id="av-empty" class="av-empty">
+                  <div class="av-empty-mark">?</div>
+                  <h2>¿Qué Pokémon aparecerá?</h2>
+                </div>
+                <div id="av-result" class="av-result hidden">
+                  <label class="label" for="av-result-text">Resultado</label>
+                  <textarea id="av-result-text" class="input av-result-text" rows="9" readonly></textarea>
+                  <div class="av-result-actions">
+                    <span id="av-copy-feedback" class="av-copy-feedback" aria-live="polite"></span>
+                    <button type="button" id="av-copy" class="btn-secondary">Copiar resultado</button>
+                  </div>
+                </div>
+                <button type="button" id="av-generate" class="btn-edit av-generate">Dame un avistamiento</button>
+                <div class="av-chips">
+                  <span id="av-pokemon-count" class="av-chip"></span>
+                  <span id="av-shiny-chance" class="av-chip"></span>
+                  <span class="av-chip">Historial local</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="av-panel hidden" data-av-panel="history">
+              <div class="av-history-header">
+                <strong id="av-history-count">0 avistamientos</strong>
+                <button type="button" id="av-clear-history" class="btn-secondary hidden">Limpiar historial</button>
+              </div>
+              <p id="av-history-empty" class="av-history-empty">Todavía no hay avistamientos guardados en este navegador.</p>
+              <div id="av-history-list" class="av-history-list"></div>
+            </div>
+          </div>
         </div>
       </main>
       <footer class="bottom-bar"><div class="bottom-hint">Modo Admin.</div></footer>
@@ -253,5 +305,6 @@
     <script src="./core.js"></script>
     <script src="./notifications.js"></script>
     <script src="./admin.js"></script>
+    <script src="./avistamientos.js"></script>
   </body>
 </html>

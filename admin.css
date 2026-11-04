@@ -404,6 +404,228 @@ html, body {
 }
 
 /* =========================================
+   PESTAÑAS DEL PANEL
+   ========================================= */
+.admin-view-tabs {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-view-tab {
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: none;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  background: #ffe4f2;
+  color: #a93b79;
+  transition: background 0.2s ease;
+}
+
+.admin-view-tab:hover {
+  background: #fbcfe8;
+}
+
+.admin-view-tab.active {
+  background: #f3ca3b;
+  color: #2a2511;
+}
+
+/* Cada vista ocupa la altura restante del panel */
+.admin-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* =========================================
+   GENERADOR DE AVISTAMIENTOS
+   ========================================= */
+.av-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.av-subtabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #fdf5f8;
+  border: 1px solid #f3d3e4;
+}
+
+.av-subtab {
+  padding: 5px 14px;
+  border-radius: 99px;
+  border: none;
+  background: transparent;
+  color: #a93b79;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.av-subtab.active {
+  background: #a93b79;
+  color: #fff;
+}
+
+.av-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.av-card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  border-radius: 16px;
+  border: 1px solid #f3d3e4;
+  background: linear-gradient(135deg, #fff7fb 0%, #ffeef5 100%);
+}
+
+.av-empty {
+  text-align: center;
+}
+
+.av-empty h2 {
+  margin: 12px 0 0;
+  color: #312e81;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.av-empty-mark {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px dashed #c957b0;
+  color: #c957b0;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.av-result {
+  width: 100%;
+}
+
+.av-result-text {
+  display: block;
+  box-sizing: border-box;
+  margin-top: 4px;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.av-result-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.av-copy-feedback {
+  color: #666;
+  font-size: 0.8rem;
+}
+
+.av-result-actions .btn-secondary {
+  flex-shrink: 0;
+}
+
+.av-generate {
+  padding: 10px 24px;
+  font-size: 0.95rem;
+}
+
+.av-chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.av-chip {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #fff;
+  border: 1px solid #f3d3e4;
+  color: #a93b79;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.av-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin-bottom: 10px;
+  color: #312e81;
+}
+
+.av-history-empty {
+  margin: 30px 0;
+  text-align: center;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.av-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.av-history-item {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  background: #fdfdfd;
+}
+
+.av-history-item time {
+  color: #999;
+  font-size: 0.75rem;
+}
+
+.av-history-item pre {
+  margin: 6px 0 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.85rem;
+  color: #373b5c;
+}
+
+/* =========================================
    AUTOCOMPLETADO POKEAPI
    ========================================= */
 
