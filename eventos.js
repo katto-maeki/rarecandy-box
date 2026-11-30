@@ -12,6 +12,10 @@
   const candySprite = SPRITES + "items/rare-candy.png";
   const capitalize = text => String(text).charAt(0).toUpperCase() + String(text).slice(1);
   const HIDDEN_FEED_USERS = ["966a8f84-2440-4a40-a334-75d35764743e"];
+  // Cambio de dulces: el servidor aplica la misma tasa; esto solo sirve para la interfaz.
+  const CANDIES_PER_TICKET = 2, GHOST_COST = 200;
+  const spareCandies = p => Math.max(0, p.candies);
+  const maxConvert = p => Math.floor(spareCandies(p) / CANDIES_PER_TICKET);
   // Descripciones de la Tienda misteriosa (botón ⓘ de cada tarjeta), por id del catálogo.
   const SHOP_INFO = {
     starter: "Puedes obtener un Pokémon inicial de cualquier región.",
@@ -25,7 +29,8 @@
     doubleHatch: "Probabilidad de obtener un Pokémon extra al momento de la eclosión (respeta la rareza solicitada).",
     regionVote: "Votos adicionales para elegir región en las encuestas de nuevos bimestres.",
     business: "Cuando registres un lugar en Explora Sorelle y un isleño registre una narrativa en ese lugar, obtienes +50 pokecoins al final del mes por cada registro de isleño. El amuleto Negocio dura un bimestre activo.",
-    ghost: "Elige un compañero fantasma de la lista. Llega a tu caja Pokémon en nivel 1, con género y personalidad al azar. Un canje por participante."
+    ghost: "Elige un compañero fantasma de la lista. Llega a tu caja Pokémon en nivel 1, con género y personalidad al azar. Un canje por participante.",
+    convert: "Cambia los dulces que te sobren por tickets: cada " + CANDIES_PER_TICKET + " dulces valen 1 ticket. Los dulces que cambies ya no cuentan para el Pokémon Fantasma (" + GHOST_COST + " dulces). El cambio no se puede deshacer."
   };
   const labels = { pending: "En revisión", approved: "Aprobado", rejected: "Corregir" };
   let state = null, selectedHouse = 1, busy = false, pending = null, storageKey = "", confirmation = null;
@@ -57,8 +62,9 @@
   }
   function openDialog(id) {
     if (id === "prompt-dialog" && (!state || busy || pending)) return;
-    if ((id === "gift-dialog" || id === "ghost-dialog") && (!state || busy || pending)) return;
+    if ((id === "gift-dialog" || id === "ghost-dialog" || id === "convert-dialog") && (!state || busy || pending)) return;
     if (id === "prompt-dialog") populatePrompt();
+    if (id === "convert-dialog") populateConvert();
     // Clear errors from a previous attempt on open (more reliable than the async "close" event).
     $(id).querySelector(".dialog-error")?.remove();
     $(id).showModal();
@@ -87,6 +93,18 @@
     $("prompt-url").value = existing?.url || "";
     $("prompt-format").value = existing?.format || "narrativa";
   }
+  function populateConvert() {
+    const p = state.player, max = maxConvert(p), input = $("convert-amount");
+    input.max = Math.max(max, 1);
+    input.value = Math.min(Math.max(Number(input.value) || 1, 1), Math.max(max, 1));
+    $("convert-summary").textContent = max ? "Tienes " + p.candies + " dulces: hasta " + max + (max === 1 ? " ticket." : " tickets.") :
+      "Necesitas al menos " + CANDIES_PER_TICKET + " dulces para cambiar.";
+    updateConvertCost();
+  }
+  function updateConvertCost() {
+    const n = Number($("convert-amount").value);
+    $("convert-cost").textContent = Number.isInteger(n) && n > 0 ? "Costará " + n * CANDIES_PER_TICKET + " dulces." : "";
+  }
   const soldOut = item => item.max_per_user != null && (state.player.purchases[item.id] || 0) >= item.max_per_user;
   function controls() {
     const locked = busy || !!pending || !state;
@@ -101,6 +119,8 @@
       b.disabled = locked || !item || state.player.approved < 15 || state.player.tickets < item.price || soldOut(item);
     });
     if ($("open-ghost")) $("open-ghost").disabled = locked || !!state?.player.ghost_id;
+    if ($("open-convert")) $("open-convert").disabled = locked || maxConvert(state.player) < 1;
+    $("convert-submit").disabled = locked || !state || maxConvert(state.player) < 1;
     $("claim-ghost").disabled =locked || !!state.player.ghost_id || state.player.candies < 200 || !state.ghosts.length;
     document.querySelectorAll('input[name="ghost"]').forEach(r => r.disabled = locked || !!state?.player.ghost_id);
     $("confirm-purchase").disabled = locked;
@@ -151,7 +171,10 @@
         (soldOut(i) ? "Límite alcanzado" : i.price + " tickets") + '</button></article>';
     }).join("") + '<article class="event-card shop-item ghost-item">' + '<button type="button" class="shop-item-info" data-info="ghost" title="¿Para qué sirve?" aria-label="Ver para qué sirve ' + escape("Pokémon Fantasma") + '"><i class="fa fa-info" aria-hidden="true"></i></button>' + '<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/8.png" alt="" loading="lazy">' +
       '<h3>Pokémon Fantasma</h3><small>Elige 1 compañero · ' + (p.ghost_id ? 1 : 0) + '/1 canjes</small><button class="event-button" id="open-ghost">' +
-      (p.ghost_id ? "✓ En tu caja" : "200 dulces") + '</button></article>';
+      (p.ghost_id ? "✓ En tu caja" : "200 dulces") + '</button></article>' +
+      '<article class="event-card shop-item convert-item">' + '<button type="button" class="shop-item-info" data-info="convert" title="¿Para qué sirve?" aria-label="Ver para qué sirve Cambiar dulces"><i class="fa fa-info" aria-hidden="true"></i></button>' +
+      '<img src="' + candySprite + '" alt="" loading="lazy"><h3>Cambiar dulces</h3><small>' + CANDIES_PER_TICKET + ' dulces = 1 ticket</small>' +
+      '<button class="event-button" id="open-convert">' + (maxConvert(p) ? "Hasta " + maxConvert(p) + (maxConvert(p) === 1 ? " ticket" : " tickets") : "Sin dulces libres") + '</button></article>';
     const chosenGhost = p.ghost_id || document.querySelector('input[name="ghost"]:checked')?.value;
     $("ghost-choice").innerHTML = state.ghosts.map((g, i) => {
       const owned = p.ghost_id === g.id;
@@ -355,6 +378,19 @@
       confirmPurchase("Estás a punto de usar tus 200 dulces en: " + ghost.name + ". ¿Estás de acuerdo? Llegará a tu caja Pokémon en nivel 1, con " +
         (ghost.pokemon.genderless ? "personalidad" : "género y personalidad") + " al azar. Solo puedes elegir un Pokémon durante el evento.", "ghost", { id: ghost.id });
     };
+    $("convert-amount").oninput = updateConvertCost;
+    $("convert-form").onsubmit = e => {
+      e.preventDefault();
+      const n = Number($("convert-amount").value), max = maxConvert(state.player);
+      if (!Number.isInteger(n) || n < 1 || n > max) {
+        $("convert-amount").setCustomValidity(max ? "Elige un número entero entre 1 y " + max + "." : "No tienes dulces libres para cambiar.");
+        $("convert-amount").reportValidity(); $("convert-amount").setCustomValidity(""); return;
+      }
+      const left = state.player.candies - n * CANDIES_PER_TICKET;
+      const ghostWarning = !state.player.ghost_id && state.player.candies >= GHOST_COST && left < GHOST_COST ?
+        " Te quedarán " + left + " dulces: ya no te alcanzará para el Pokémon Fantasma (" + GHOST_COST + ")." : "";
+      confirmPurchase("¿Cambiar " + n * CANDIES_PER_TICKET + " dulces por " + n + (n === 1 ? " ticket" : " tickets") + "?" + ghostWarning + " El cambio no se puede deshacer.", "convert", { tickets: n });
+    };
     $("confirm-purchase").onclick = () => { if (confirmation) mutate(confirmation.action, confirmation.payload); };
     $("code-create-form").onsubmit = e => {
       e.preventDefault();
@@ -379,6 +415,7 @@
         return;
       }
       if (e.target.closest("#open-ghost:not(:disabled)")) openDialog("ghost-dialog");
+      if (e.target.closest("#open-convert:not(:disabled)")) openDialog("convert-dialog");
       const buy = e.target.closest("[data-buy]");
       if (buy && !buy.disabled) {
         const item = state.catalog.find(i => i.id === buy.dataset.buy);
