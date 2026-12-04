@@ -122,7 +122,7 @@
     }
 
     // ---------- Cierre ----------
-    async function buildSummary(userId, inv, closedAt) {
+    async function buildSummary(userId, inv) {
         const eco = inv.economy;
         const cutoff = validDate(eco.lastClosedAt);
         const db = window.supabaseClient;
@@ -173,9 +173,7 @@
             items: items.map(([k, n]) => `${LABELS[k] || k} (${n})`).join(", ") || "Mochila vacía",
             hatched: hatched || 0,
             achievements: achievements.freshText,
-            achievementIds: achievements.ids,
-            closedByAdmin: true,
-            closedAt
+            achievementIds: achievements.ids
         };
     }
 
@@ -185,43 +183,24 @@
         return { ...data.inventory, economy: data.inventory.economy || {} };
     }
 
+    // El cierre lo guarda una función de Supabase (sql/cierre-bimestre.sql): comprueba que
+    // quien llama es admin y guarda el dinero y el registro juntos, o ninguno de los dos.
     async function closeUserPeriod(userId, shownLastClosedAt) {
-        const db = window.supabaseClient;
-        const closedAt = new Date().toISOString();
         const before = await readInventory(userId);
         if ((before.economy.lastClosedAt || null) !== (shownLastClosedAt || null)) {
             throw new Error("ya se cerró mientras tenías esta ventana abierta");
         }
-        const summary = await buildSummary(userId, before, closedAt);
-
-        // Primero el registro: si la base de datos lo rechaza, el dinero no se toca.
-        const { data: log } = await run(db.from("trainer_log").insert({
-            user_id: userId,
-            activity_type: "bimonthly_close",
-            activity_name: JSON.stringify(summary),
-            money_reward: 0,
-            xp_reward: 0
-        }).select("id").single());
-
-        try {
-            // Se relee justo antes de guardar para no pisar una compra o recompensa de último momento.
-            const inv = await readInventory(userId);
-            if (["savings", "biIncome", "spent"].some(k => num(inv.economy[k]) !== num(before.economy[k])) ||
-                (inv.economy.lastClosedAt || null) !== (before.economy.lastClosedAt || null)) {
-                throw new Error("su saldo cambió durante el cierre; inténtalo de nuevo");
-            }
-            inv.economy = { ...inv.economy, savings: summary.savings, biIncome: 0, spent: 0, lastClosedAt: closedAt };
-            const { data: saved } = await run(db.from(TRAINER_TABLE)
-                .update({ inventory: inv, updated_at: closedAt }).eq("user_id", userId).select("user_id"));
-            if (!saved?.length) throw new Error("sin permiso para guardar su inventario");
-        } catch (e) {
-            const { data: undone, error } = await db.from("trainer_log").delete().eq("id", log.id).select("id");
-            if (error || !undone?.length) {
-                throw new Error(`${e.message}. Además quedó un registro de cierre que no se pudo borrar (id ${log.id})`);
-            }
-            throw e;
+        const summary = await buildSummary(userId, before);
+        const { data, error } = await window.supabaseClient.rpc("admin_close_period", {
+            p_user_id: userId,
+            p_summary: summary,
+            p_expected_last_closed: before.economy.lastClosedAt ?? null
+        });
+        if (error) {
+            if (error.code === "PGRST202") throw new Error("falta instalar sql/cierre-bimestre.sql en Supabase");
+            throw error;
         }
-        return closedAt;
+        return data.closedAt;
     }
 
     async function confirmClose() {
