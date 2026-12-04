@@ -287,8 +287,11 @@ async function handleUseItem() {
   if (btnUse) btnUse.disabled = true;
 
   try {
+    // Datos frescos: un cierre hecho por el admin no debe revertirse con una copia vieja.
+    await initTrainerMeta();
     const meta = loadMeta();
     const cat = getItemCategory(key);
+    if (!(meta[cat][key] > 0)) { renderView(); return; }
     meta[cat][key] = Math.max(0, (meta[cat][key] || 0) - 1);
     meta.lastUpdated = new Date().toISOString();
 
@@ -314,6 +317,7 @@ async function handleUseItem() {
 // ========================
 
 async function handleClosePeriod() {
+  await initTrainerMeta(); // Datos frescos, por si el admin ya cerró el bimestre.
   const meta = loadMeta();
   const userId = window.currentUserId;
   if (!userId) return;
@@ -390,6 +394,7 @@ async function handleClosePeriod() {
     }
 
     const { count: hatchCount } = await hatchQuery;
+    const achievements = (await Logros.load(userId)).get(userId) || { ids: [], freshText: "Ningún logro nuevo" };
 
     const typeNames = {
       encounter: "Encounter", safari: "Safari", quest: "Quest", pokedex_comu: "Pokédex Comu.",
@@ -469,6 +474,9 @@ async function handleClosePeriod() {
         <h4 class="modal-subtitle" style="margin-bottom: 8px; color: #373b5c; border-bottom: 1px solid #edf2f7; padding-bottom: 4px;">📝 Actividades registradas</h4>
         <div style="margin-bottom: 16px;">${actsInlineHTML}</div>
 
+        <h4 class="modal-subtitle" style="margin-bottom: 8px; color: #373b5c; border-bottom: 1px solid #edf2f7; padding-bottom: 4px;">🏆 Logros del bimestre</h4>
+        <p style="padding-left: 4px; margin-bottom: 16px; color: #4a5568;">${achievements.freshText}</p>
+
         <h4 class="modal-subtitle" style="margin-bottom: 8px; color: #373b5c; border-bottom: 1px solid #edf2f7; padding-bottom: 4px;">🎒 Ítems disponibles de mochila</h4>
         <div style="margin-bottom: 16px;">${itemsInlineHTML}</div>
 
@@ -495,6 +503,17 @@ async function handleClosePeriod() {
       btnConfirm.onclick = async () => {
         const finalSavings = currentAvailable; 
 
+        // Si el saldo cambió con el resumen abierto (p. ej. el admin cerró), no se guarda la copia vieja.
+        const shownEconomy = { ...meta.economy };
+        await initTrainerMeta();
+        if (["savings", "biIncome", "spent", "lastClosedAt"].some(k => shownEconomy[k] !== currentMeta.economy[k])) {
+          modalPeriod.classList.add("hidden");
+          renderView();
+          alert("Tus datos cambiaron mientras veías el resumen. Revísalos y vuelve a intentarlo.");
+          return;
+        }
+        Object.assign(meta, currentMeta);
+
         meta.economy.savings = currentAvailable;
         meta.economy.biIncome = 0;
         meta.economy.spent = 0;
@@ -510,7 +529,9 @@ async function handleClosePeriod() {
           types: typeStrings.length > 0 ? typeStrings.join(', ') : "Ningún Pokémon registrado",
           activities: actStrings.length > 0 ? actStrings.join(', ') : "No se registraron actividades",
           items: itemStrings.length > 0 ? itemStrings.join(', ') : "Mochila vacía",
-          hatched: hatchCount || 0
+          hatched: hatchCount || 0,
+          achievements: achievements.freshText,
+          achievementIds: achievements.ids
         };
 
         // GUARDAMOS EL HISTORIAL DIRECTAMENTE EN FORMATO JSON

@@ -52,6 +52,17 @@ window.initProtectedPage = async function initProtectedPage(options = {}) {
 };
 
 // =======================
+// Helper: dinero actualizado antes de guardar un inventario
+// (una pestaña abierta no debe deshacer el cierre de bimestre del admin)
+// =======================
+window.refreshEconomy = async function refreshEconomy(inventory, userId) {
+  const { data, error } = await window.supabaseClient
+    .from("trainer_inventory").select("inventory").eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  if (data?.inventory?.economy) inventory.economy = { savings: 0, biIncome: 0, spent: 0, ...data.inventory.economy };
+};
+
+// =======================
 // Helper: renderizar nombre
 // =======================
 window.renderTrainerLabelFromGame =

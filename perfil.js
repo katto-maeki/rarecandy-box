@@ -610,6 +610,7 @@ async function saveAllModalChanges() {
         trainer_name: gameData.trainer_name 
       }, { onConflict: "id" });
     }
+    await refreshEconomy(currentMeta, userId);
     const { error: invError } = await supabase.from(TRAINER_TABLE).upsert({ user_id: userId, inventory: currentMeta, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
     if (invError) throw invError;
     $("modal-edit-profile").classList.add("hidden");
@@ -781,6 +782,10 @@ window.showClosureSummaryModal = function(summary, dateStr) {
         <strong style="color:#373b5c; display:block; border-bottom:1px solid #edf2f7; padding-bottom:2px; margin-bottom:4px;">📝 Actividades registradas</strong>
         <span style="color:#4a5568; line-height:1.4;">${summary.activities}</span>
       </div>
+      ${summary.achievements ? `<div>
+        <strong style="color:#373b5c; display:block; border-bottom:1px solid #edf2f7; padding-bottom:2px; margin-bottom:4px;">🏆 Logros del bimestre</strong>
+        <span style="color:#4a5568; line-height:1.4;">${summary.achievements}</span>
+      </div>` : ""}
       <div>
         <strong style="color:#373b5c; display:block; border-bottom:1px solid #edf2f7; padding-bottom:2px; margin-bottom:4px;">🎒 Ítems en mochila</strong>
         <span style="color:#4a5568; line-height:1.4;">${summary.items}</span>

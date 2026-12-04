@@ -434,6 +434,12 @@ async function saveOrder(activityType, total) {
     return { key, label: item.label, qty, price: item.price, subtotal: isGift ? 0 : qty * item.price };
   });
 
+  await refreshEconomy(currentMeta, user.id);
+  if (!isGift && total > getAvailableMoney()) {
+    updateCashierBalance();
+    throw new Error("El saldo cambió y ya no alcanza.");
+  }
+
   orderItems.forEach(({ key, qty }) => {
     const cat = getItemCategory(key);
     currentMeta[cat][key] = (currentMeta[cat][key] || 0) + qty;

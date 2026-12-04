@@ -114,7 +114,8 @@ async function saveGameData() {
     let p2 = Promise.resolve();
     
     if (supabase && userId && currentInventory) {
-        p2 = supabase.from("trainer_inventory").update({ inventory: currentInventory }).eq("user_id", userId);
+        p2 = refreshEconomy(currentInventory, userId).then(() =>
+            supabase.from("trainer_inventory").update({ inventory: currentInventory }).eq("user_id", userId));
     }
     await Promise.all([p1, p2]);
 }

@@ -54,6 +54,7 @@
           <div class="admin-view-tabs" role="tablist">
             <button type="button" class="admin-view-tab active" role="tab" aria-selected="true" data-admin-tab="directory"><i class="fa fa-users"></i> Directorio</button>
             <button type="button" class="admin-view-tab" role="tab" aria-selected="false" data-admin-tab="sightings"><i class="fa fa-paw"></i> Avistamientos</button>
+            <button type="button" class="admin-view-tab" role="tab" aria-selected="false" data-admin-tab="achievements"><i class="fa fa-trophy"></i> Logros</button>
           </div>
 
           <div class="admin-view" data-admin-view="directory">
@@ -62,9 +63,14 @@
                 <h1 class="admin-page-title">Directorio de Entrenadores</h1>
                 <p class="admin-page-subtitle">Gestión de usuarios y Pokédex Global.</p>
             </div>
-            <button id="btn-new-pokedex" class="btn-edit" style="background:#312e81; color:white; border:none; padding:8px 16px;">
-                <i class="fa fa-book"></i> Gestión Pokédex
-            </button>
+            <div class="admin-header-actions">
+              <button id="btn-bim-all" class="btn-edit" style="background:#059669; color:white; border:none; padding:8px 16px;">
+                  <i class="fa fa-calendar-check-o"></i> Cerrar Bimestre
+              </button>
+              <button id="btn-new-pokedex" class="btn-edit" style="background:#312e81; color:white; border:none; padding:8px 16px;">
+                  <i class="fa fa-book"></i> Gestión Pokédex
+              </button>
+            </div>
           </div>
 
           <section class="admin-columns">
@@ -81,7 +87,10 @@
 
                 <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;">
                     <div><h2 id="det-name" style="margin:0; color:#312e81; font-family: 'Press Start 2P'; font-size: 1rem;">NOMBRE</h2><span id="det-id" style="font-size: 0.7rem; color: #999;">ID: ...</span></div>
-                    <button id="btn-admin-edit" class="btn-edit" style="background-color: #e53e3e; color: white;">Modificar</button>
+                    <div class="admin-header-actions">
+                      <button id="btn-bim-one" class="btn-edit" style="background-color: #059669; color: white;">Cerrar Bimestre</button>
+                      <button id="btn-admin-edit" class="btn-edit" style="background-color: #e53e3e; color: white;">Modificar</button>
+                    </div>
                 </div>
 
                 <div class="admin-tabs">
@@ -126,6 +135,20 @@
               </div>
             </div>
           </section>
+          </div>
+
+          <div class="admin-view hidden" data-admin-view="achievements">
+            <h1 class="admin-page-title">Logros</h1>
+            <p class="admin-page-subtitle">En verde: conseguidos desde el último cierre.</p>
+            <div class="ach-toolbar">
+              <select id="ach-mode" class="input">
+                <option value="players">Por participante</option>
+                <option value="goals">Por logro</option>
+              </select>
+              <input type="text" id="ach-search" class="input" placeholder="Buscar participante..." />
+              <button type="button" id="btn-ach-refresh" class="btn-secondary">Actualizar</button>
+            </div>
+            <div id="ach-list" class="ach-list"></div>
           </div>
 
           <div class="admin-view hidden" data-admin-view="sightings">
@@ -202,6 +225,27 @@
             <h4 class="modal-subtitle">Inventario</h4><div id="adm-item-manager-container"></div>
           </div>
           <div class="modal-footer"><button class="btn-secondary" id="btn-adm-cancel">Cancelar</button><button class="btn-primary" id="btn-adm-save" style="background:#e53e3e;">Guardar</button></div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="modal-bimestre">
+        <div class="modal" style="width: 560px; max-width: 95%;">
+          <h3 class="modal-title" style="color: #059669;">Cerrar Bimestre</h3>
+          <div class="modal-body">
+            <p class="bim-help">El saldo de cada usuario pasa a ahorros. Su ingreso y gastado vuelven a 0, y el resumen se guarda en su historial.</p>
+            <input type="text" id="bim-search" class="input" placeholder="Buscar jugador..." />
+            <div class="bim-toolbar">
+              <button type="button" class="btn-tiny" id="btn-bim-check" title="Marca los visibles, menos los que cerraron hace poco">Marcar todos</button>
+              <button type="button" class="btn-tiny" id="btn-bim-uncheck">Desmarcar todos</button>
+              <strong id="bim-count">0 seleccionados</strong>
+            </div>
+            <div id="bim-list" class="bim-list"></div>
+            <div id="bim-result" class="bim-result" aria-live="polite"></div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-secondary" id="btn-bim-cancel">Salir</button>
+            <button class="btn-primary" id="btn-bim-confirm" style="background:#059669;" disabled>Cerrar Bimestre</button>
+          </div>
         </div>
     </div>
 
@@ -305,6 +349,9 @@
     <script src="./core.js"></script>
     <script src="./notifications.js"></script>
     <script src="./admin.js"></script>
+    <script src="./logros.js"></script>
+    <script src="./admin-bimestre.js"></script>
+    <script src="./admin-logros.js"></script>
     <script src="./avistamientos.js"></script>
   </body>
 </html>

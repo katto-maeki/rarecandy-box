@@ -690,3 +690,31 @@ html, body {
     white-space: nowrap;
   }
 }
+
+/* ===== Cierre de bimestre ===== */
+.admin-header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.bim-help { font-size: 0.8rem; color: #4b5563; margin: 0 0 10px; }
+.bim-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: 0.8rem; }
+.bim-toolbar strong { margin-left: auto; }
+.bim-list { max-height: 38vh; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+.bim-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid #edf2f7; cursor: pointer; font-size: 0.85rem; }
+.bim-row:hover { background: #f0fdf4; }
+.bim-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bim-row-info small { color: #718096; }
+.bim-row-info small.bim-recent { color: #b45309; font-weight: 700; }
+.bim-row-status { font-weight: 700; white-space: nowrap; }
+.bim-result { margin-top: 8px; font-size: 0.8rem; font-weight: 600; white-space: pre-line; max-height: 90px; overflow-y: auto; }
+#btn-bim-confirm:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ===== Logros ===== */
+.ach-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.ach-toolbar .input { flex: 1; min-width: 150px; }
+.ach-list { flex: 1; min-height: 0; overflow-y: auto; }
+.ach-item { margin-bottom: 6px; }
+.ach-item summary { gap: 10px; }
+.ach-title { margin: 12px 0 6px; color: #312e81; }
+.ach-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px; font-size: 0.8rem; }
+.ach-group > strong { width: 100%; }
+.ach-chip { background: #ede9fe; color: #4c1d95; border-radius: 99px; padding: 3px 10px; font-weight: 600; }
+.ach-chip.ach-new { background: #d1fae5; color: #065f46; }
+.ach-empty { color: #718096; font-style: italic; margin: 6px 10px; }
