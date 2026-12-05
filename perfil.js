@@ -639,7 +639,7 @@ function renderHistoryPanels(logs) {
     encounter: "Encounter", safari: "Safari", quest: "Quest", pokedex_comu: "Pokédex Comu.",
     pokedex_legen: "Pokédex Leg.", pokewords: "Pokéwords", freemode: "Freemode",
     passport: "Passport", checkpoint: "Checkpoint Mensual", trade: "Intercambio",
-    consume: "Consumo", bimonthly_close: "Cierre Bimestral", otros: "Otros", promptober: "Promptober", adviento: "Adviento"
+    consume: "Consumo", bimonthly_close: "Cierre Bimestral", otros: "Otros", promptober: "Promptober", adviento: "Adviento", adviento_regalo: "Regalo de Adviento"
   };
 
   if (!logs || logs.length === 0) {

@@ -60,6 +60,7 @@ const ACTIVITY_TYPE_INFO = {
     trade:                { label: "Intercambio (Sistema)",  color: "#2563eb", icon: "🤝" },
     gacha_close:          { label: "Cierre de Evento",       color: "#059669", icon: "🎟️" },
     adviento:             { label: "Calendario de Adviento", color: "#b8323f", icon: "🎄" },
+    adviento_regalo:      { label: "Regalo de Adviento",     color: "#b8323f", icon: "🎁" },
     gacha_roll:           { label: "Gachapón",                color: "#c957b0", icon: "🎰" },
     gacha_reward:         { label: "Recompensa de Álbum",    color: "#c957b0", icon: "⭐" }
 };

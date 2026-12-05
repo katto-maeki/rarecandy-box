@@ -318,12 +318,14 @@ begin
    where user_id = p_user;
 end $$;
 
--- Registro en el Diario de Actividades. Si falla, no bloquea la entrega del regalo.
+-- Registro de un regalo abierto (tipo 'adviento_regalo'): se ve en la bitácora, el perfil y el admin,
+-- pero no en Actividades. Ahí solo aparece "Prompt (#)" (tipo 'adviento'), que se registra cuando un admin
+-- aprueba el prompt. Si falla, no bloquea la entrega del regalo.
 create or replace function public.advent_log(p_user uuid, p_text text) returns void
 language plpgsql volatile security definer set search_path = public as $$
 begin
   insert into public.trainer_log (user_id, activity_type, activity_name, money_reward, xp_reward)
-  values (p_user, 'adviento', p_text, 0, 0);
+  values (p_user, 'adviento_regalo', p_text, 0, 0);
 exception when others then
   null;
 end $$;
@@ -607,3 +609,7 @@ grant execute on function public.advent_state(), public.advent_shiny_choices(), 
 -- Paga la recompensa de los prompts que se aprobaron antes de que existiera (o que quedaron pendientes
 -- por no tener mochila). Es seguro volver a correrlo: cada prompt se paga una sola vez.
 select public.advent_reward_prompt(id) from public.advent_submissions where status = 'approved' and rewarded_at is null;
+
+-- Los regalos abiertos antes de separar los tipos quedaron como 'adviento': se pasan a 'adviento_regalo'.
+update public.trainer_log set activity_type = 'adviento_regalo'
+ where activity_type = 'adviento' and activity_name like 'Calendario de Adviento · %';

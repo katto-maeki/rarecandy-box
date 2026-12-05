@@ -163,7 +163,7 @@ async function loadAndRenderGlobalFeed() {
   const typeNames = {
     encounter: "Encounter", safari: "Safari", quest: "Quest", pokedex_comu: "Pokédex Comu.",
     pokedex_legen: "Pokédex Leg.", pokewords: "Pokéwords", freemode: "Freemode",
-    passport: "Passport", checkpoint: "Checkpoint", trade: "Intercambio", consume: "Consumo", otros: "Otros", promptober: "Promptober"
+    passport: "Passport", checkpoint: "Checkpoint", trade: "Intercambio", consume: "Consumo", otros: "Otros", promptober: "Promptober", adviento: "Adviento", adviento_regalo: "Regalo de Adviento"
   };
 
   logs.forEach(log => {
