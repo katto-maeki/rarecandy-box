@@ -111,6 +111,8 @@ create table if not exists public.advent_submissions (
   reviewed_by uuid,
   unique (user_id, prompt)
 );
+-- Cuándo se pagó la recompensa del prompt aprobado (₽120 y 60 XP, igual que Promptober).
+alter table public.advent_submissions add column if not exists rewarded_at timestamptz;
 create index if not exists advent_submissions_status_idx on public.advent_submissions (status, updated_at);
 
 -- Regalos abiertos o reclamados. kind: 'pool' (días con prompt), 'baby' y 'legendary' (25), 'shiny' (31).
@@ -324,6 +326,30 @@ begin
   values (p_user, 'adviento', p_text, 0, 0);
 exception when others then
   null;
+end $$;
+
+-- Recompensa de un prompt aprobado, igual que Promptober: ₽120 a los ingresos del bimestre,
+-- 60 XP y el registro "Prompt (#)" en el Diario de Actividades. Paga una sola vez por prompt.
+-- Si el jugador todavía no tiene mochila, no paga y queda pendiente para la próxima vez que se corra este archivo.
+create or replace function public.advent_reward_prompt(p_sub uuid) returns boolean
+language plpgsql volatile security definer set search_path = public as $$
+declare v_sub public.advent_submissions; v_inv jsonb; v_eco jsonb;
+begin
+  select * into v_sub from public.advent_submissions where id = p_sub and status = 'approved' and rewarded_at is null for update;
+  if not found then return false; end if;
+  select inventory into v_inv from public.trainer_inventory where user_id = v_sub.user_id for update;
+  if not found then return false; end if;
+  v_inv := coalesce(v_inv, '{}'::jsonb);
+  v_eco := case when jsonb_typeof(v_inv -> 'economy') = 'object' then v_inv -> 'economy' else '{"biIncome":0,"savings":0,"spent":0}'::jsonb end;
+  v_eco := v_eco || jsonb_build_object('biIncome', coalesce(case when jsonb_typeof(v_eco -> 'biIncome') = 'number' then (v_eco ->> 'biIncome')::numeric end, 0) + 120);
+  update public.trainer_inventory
+     set inventory = v_inv || jsonb_build_object('economy', v_eco,
+           'xp', coalesce(case when jsonb_typeof(v_inv -> 'xp') = 'number' then (v_inv ->> 'xp')::numeric end, 0) + 60)
+   where user_id = v_sub.user_id;
+  insert into public.trainer_log (user_id, activity_type, activity_name, money_reward, xp_reward)
+  values (v_sub.user_id, 'adviento', 'Prompt (' || v_sub.prompt || ')', 120, 60);
+  update public.advent_submissions set rewarded_at = now() where id = v_sub.id;
+  return true;
 end $$;
 
 -- Prompts registrados (pendientes o aprobados) que cuentan para el legendario.
@@ -555,7 +581,13 @@ begin
      where id = (p_payload ->> 'id')::uuid and status = 'pending'
      returning * into v_sub;
     if not found then perform public.advent_fail('Esa participación ya fue revisada.'); end if;
-    v_result := jsonb_build_object('message', 'Prompt ' || v_sub.prompt || case when v_decision = 'approved' then ' aprobado.' else ' devuelto para corregir.' end);
+    if v_decision = 'approved' then
+      v_result := jsonb_build_object('message', 'Prompt ' || v_sub.prompt || case when public.advent_reward_prompt(v_sub.id)
+        then ' aprobado: ₽120 y 60 XP para ' else ' aprobado. No se pudo pagar la recompensa porque no encontramos la mochila de ' end
+        || coalesce((select trainer_name from public.user_game_data where id = v_sub.user_id), 'el jugador') || '.');
+    else
+      v_result := jsonb_build_object('message', 'Prompt ' || v_sub.prompt || ' devuelto para corregir.');
+    end if;
 
   else
     perform public.advent_fail('Acción desconocida.');
@@ -567,7 +599,11 @@ end $$;
 
 -- Solo las dos funciones públicas son invocables desde la web.
 revoke all on function public.advent_make_pokemon(int, boolean), public.advent_add_to_box(uuid, jsonb),
-  public.advent_add_item(uuid, text, text, int), public.advent_add_xp(uuid, int), public.advent_log(uuid, text), public.advent_registered(uuid),
+  public.advent_add_item(uuid, text, text, int), public.advent_add_xp(uuid, int), public.advent_log(uuid, text), public.advent_registered(uuid), public.advent_reward_prompt(uuid),
   public.advent_today(), public.advent_is_admin(), public.advent_fail(text) from public, anon, authenticated;
 revoke all on function public.advent_state(), public.advent_shiny_choices(), public.advent_action(text, jsonb, uuid) from public, anon;
 grant execute on function public.advent_state(), public.advent_shiny_choices(), public.advent_action(text, jsonb, uuid) to authenticated;
+
+-- Paga la recompensa de los prompts que se aprobaron antes de que existiera (o que quedaron pendientes
+-- por no tener mochila). Es seguro volver a correrlo: cada prompt se paga una sola vez.
+select public.advent_reward_prompt(id) from public.advent_submissions where status = 'approved' and rewarded_at is null;

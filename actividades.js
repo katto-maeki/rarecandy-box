@@ -222,7 +222,8 @@ async function loadActivityLog() {
             "otros", // <-- "Otros" generado fuera del formulario manual (ej. regalos de ítems en Mochila)
             "trade_narrative", // <-- Cambiado de "trade" a "trade_narrative"
             "logros",
-            "promptober" // <-- Registrado automáticamente al aprobarse un prompt en Eventos
+            "promptober", // <-- Registrado automáticamente al aprobarse un prompt en Eventos
+            "adviento" // <-- Prompts aprobados y regalos del Calendario de Adviento
         ];
 
         const data = rawData ? rawData.filter(act => allowedTypes.includes(act.activity_type)) : [];
@@ -238,7 +239,7 @@ async function loadActivityLog() {
             passport: "Passport", evolution_narrative: "Evolución", trade_narrative: "Intercambio", // <-- Mapeado aquí
             checkpoint: "Checkpoint", otros_manual: "Otros", otros: "Otros",
             exploration: "Exploración", coloring: "Coloreo",
-            egg_challenge: "Reto Huevo", safari: "Safari", logros: "Logros", promptober: "Promptober"
+            egg_challenge: "Reto Huevo", safari: "Safari", logros: "Logros", promptober: "Promptober", adviento: "Adviento"
         };
 
         let tableHTML = `
