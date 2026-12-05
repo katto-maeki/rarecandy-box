@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="base.css" />
   <script src="theme.js"></script>
   <link rel="stylesheet" href="perfil.css" />
+  <link rel="stylesheet" href="marcos.css" />
 </head>
 
 <body class="bg-main">
@@ -144,6 +145,10 @@
             <input type="color" id="modal-banner-color" value="#c957b0" class="color-input" />
           </div>
           <div class="modal-row" style="margin-bottom: 8px;">
+            <span class="label">Marco de la foto</span>
+            <div id="modal-frame-picker" class="frame-picker" role="radiogroup" aria-label="Marco de la foto"></div>
+          </div>
+          <div class="modal-row" style="margin-bottom: 8px;">
             <label class="label">Nombre de Entrenador</label>
             <input type="text" id="modal-trainer-name" class="input" placeholder="Tu nombre oficial de entrenador..." />
           </div>
@@ -275,6 +280,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./core.js"></script>
   <script src="./notifications.js"></script>
+  <script src="./marcos.js"></script>
   <script src="./perfil.js"></script>
 </body>
 </html>

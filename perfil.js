@@ -11,6 +11,7 @@ const POKEAPI_BASE = "https://pokeapi.co/api/v2";
 let profileUserId = null; 
 let isOwnProfile = true;  
 let currentMeta = null;
+let frameState = { ok: false, owned: [], frames: {} }; // Marcos de perfil (marcos.js)
 let ownedPokemonPool = [];
 let ownedPokemonLocations = []; // Ubicación exacta (party/caja+slot) de cada entrada de ownedPokemonPool, en el mismo orden
 let visitorOwnTradePool = []; // Pool de intercambio exclusivo del Usuario A (visitante)
@@ -302,6 +303,8 @@ async function loadProfileData() {
     
     if (currentMeta.bannerColor) $("profile-banner").style.backgroundColor = currentMeta.bannerColor;
     if (currentMeta.avatarUrl) $("profile-avatar").src = currentMeta.avatarUrl;
+    frameState = await ProfileFrames.load();
+    ProfileFrames.apply($("profile-avatar"), frameState.frames[profileUserId], false);
 
     renderMainPageWishlist();
     renderMainPageTags();
@@ -422,6 +425,7 @@ function openEditModal() {
   $("modal-bio").value = currentMeta.bio || "";
   $("modal-banner-color").value = currentMeta.bannerColor || "#c957b0";
   $("modal-tags").value = (currentMeta.tags && Array.isArray(currentMeta.tags)) ? currentMeta.tags.join(", ") : "";
+  ProfileFrames.renderPicker($("modal-frame-picker"), frameState.owned, frameState.frames[window.currentUserId] || "");
   renderModalTeamPool();
   renderModalTradePool();
   renderModalWishlist();
@@ -613,6 +617,8 @@ async function saveAllModalChanges() {
     await refreshEconomy(currentMeta, userId);
     const { error: invError } = await supabase.from(TRAINER_TABLE).upsert({ user_id: userId, inventory: currentMeta, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
     if (invError) throw invError;
+    const newFrame = document.querySelector('input[name="profile-frame"]:checked')?.value || "";
+    if (frameState.ok && newFrame !== (frameState.frames[userId] || "")) await ProfileFrames.select(newFrame);
     $("modal-edit-profile").classList.add("hidden");
     alert("¡Tu Tarjeta de Entrenador ha sido actualizada!");
     await loadProfileData(); 
@@ -633,7 +639,7 @@ function renderHistoryPanels(logs) {
     encounter: "Encounter", safari: "Safari", quest: "Quest", pokedex_comu: "Pokédex Comu.",
     pokedex_legen: "Pokédex Leg.", pokewords: "Pokéwords", freemode: "Freemode",
     passport: "Passport", checkpoint: "Checkpoint Mensual", trade: "Intercambio",
-    consume: "Consumo", bimonthly_close: "Cierre Bimestral", otros: "Otros", promptober: "Promptober"
+    consume: "Consumo", bimonthly_close: "Cierre Bimestral", otros: "Otros", promptober: "Promptober", adviento: "Adviento"
   };
 
   if (!logs || logs.length === 0) {

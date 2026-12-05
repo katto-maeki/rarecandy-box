@@ -170,4 +170,11 @@ const ITEM_DESCRIPTIONS = {
   fossilPlume: "Un fósil antiguo. Llévalo con un poke-guía para revivir al pokémon que guarda.",
   fossilJaw: "Un fósil antiguo. Llévalo con un poke-guía para revivir al pokémon que guarda.",
   fossilSail: "Un fósil antiguo. Llévalo con un poke-guía para revivir al pokémon que guarda.",
+  // Calendario de Adviento (revisar textos).
+  rainbowShard: "Objeto que puedes vender a un poke-guía a un alto precio (1000 pokecoins) si resulta ser real. La probabilidad de que sea real es media-baja.",
+  safariPass: "Te permite entrar una vez a la Zona Safari.",
+  safariBall: "Una Safari Ball extra para tu próxima visita a la Zona Safari.",
+  pokeToy: "Un juguete que distrae a un Pokémon salvaje y te permite escapar sin problemas.",
+  lure: "Atrae Pokémon: úsalo en un encounter para tener más posibilidades de encontrar uno.",
+  repel: "Aleja a los Pokémon salvajes débiles durante un encounter.",
 };

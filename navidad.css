@@ -1,0 +1,101 @@
+/* ==========================================================
+   NAVIDAD.CSS
+   Tema de temporada (diciembre). Lo carga theme.js y solo
+   sobrescribe colores, igual que halloween.css. Todas las
+   reglas van bajo html.theme-navidad.
+
+   Paleta:
+     fondo   #1d3b2c   copos   #ffffff (35%)
+     rojo    #b8323f   crema   #fff8ec
+     dorado  #e3a82b   texto   #3a221c
+   ========================================================== */
+
+/* ===== Fondo con copos ===== */
+html.theme-navidad .bg-main {
+  background-color: #1d3b2c;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.35) 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.2) 1px, transparent 1.5px);
+  background-size: 28px 28px, 19px 19px;
+  background-position: 0 0, 9px 11px;
+}
+
+/* ===== Marco de pantalla ===== */
+html.theme-navidad .screen-frame {
+  background: #fff8ec;
+  box-shadow: 0 0 0 3px #e3a82b, 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+/* ===== Barras ===== */
+html.theme-navidad .top-bar,
+html.theme-navidad .bottom-bar {
+  background: #8f2230;
+}
+
+html.theme-navidad .top-nav-btn-active,
+html.theme-navidad .info-tab-btn-active {
+  background: #e3a82b;
+  color: #3a221c;
+}
+
+/* ===== Menú lateral ===== */
+html.theme-navidad .side-nav-content {
+  background: #fff8ec;
+}
+
+html.theme-navidad .menu-title,
+html.theme-navidad .close-btn {
+  color: #b8323f;
+}
+
+html.theme-navidad .menu-link {
+  color: #3a221c;
+}
+
+html.theme-navidad .menu-link:hover {
+  background: #1f5a3d;
+  color: #ffffff;
+}
+
+/* ===== Formularios ===== */
+html.theme-navidad .input {
+  border-color: #e2c5a8;
+}
+
+html.theme-navidad .input:focus {
+  border-color: #1f5a3d;
+  box-shadow: 0 0 0 2px rgba(31, 90, 61, 0.3);
+}
+
+html.theme-navidad select.input {
+  background-image: linear-gradient(45deg, transparent 50%, #b8323f 50%),
+    linear-gradient(135deg, #b8323f 50%, transparent 50%);
+}
+
+/* ===== Botones ===== */
+html.theme-navidad .btn-primary,
+html.theme-navidad .btn-edit {
+  background: #b8323f;
+  color: #ffffff;
+}
+
+html.theme-navidad .btn-secondary,
+html.theme-navidad .btn-accent,
+html.theme-navidad .btn-danger {
+  background: #fbeee0;
+  color: #3a221c;
+}
+
+html.theme-navidad .info-tab-btn {
+  background: #fbeee0;
+  color: #3a221c;
+}
+
+html.theme-navidad .info-tab-btn:hover {
+  background: #f4dcc6;
+}
+
+/* ===== Login (index.html) ===== */
+html.theme-navidad .logo-text-accent {
+  color: #b8323f;
+}

@@ -7,6 +7,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
 
+  <script>
+    // Desde el 1 de diciembre de 2026, "Eventos" abre el Calendario de Adviento.
+    // Promptober sigue accesible con eventos.html?evento=promptober.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("evento") !== "promptober" && new Date() >= new Date(2026, 11, 1)) location.replace("adviento.html");
+    })();
+  </script>
   <link rel="stylesheet" href="base.css" />
   <script src="theme.js"></script>
   <link rel="stylesheet" href="eventos.css" />

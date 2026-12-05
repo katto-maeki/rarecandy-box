@@ -10,6 +10,11 @@
 
   let activeNotificationsList = []; // Lista maestra de la bandeja de entrada
   let activeReceivedTradeRow = null;
+  // Marcos de foto de perfil (ver sql/marcos.sql).
+  const FRAME_NOTICES = {
+    bruja: { name: "Sombrero de bruja", event: "Promptober" },
+    corona: { name: "Corona navideña", event: "Calendario de Adviento" }
+  };
 
   function $(id) { return document.getElementById(id); }
 
@@ -106,6 +111,14 @@
         });
       }
 
+      // Marcos ganados que el jugador todavía no vio. Si marcos.sql no está instalado, no pasa nada.
+      try {
+        const { data: frames } = await supabase.rpc("frames_state");
+        (frames?.unseen || []).forEach(frame => {
+          if (FRAME_NOTICES[frame]) activeNotificationsList.push({ type: "frame_earned", data: { frame } });
+        });
+      } catch (e) { /* sin marcos */ }
+
       if (activeNotificationsList.length > 0) {
         $("noti-count").textContent = activeNotificationsList.length;
         $("btn-noti-bell").classList.remove("hidden");
@@ -155,6 +168,14 @@
         row.onclick = () => {
           $("modal-notification-inbox").classList.add("hidden");
           openResolvedStatusModal(item.data, nameMap[item.data.receiver_id]);
+        };
+      } else if (item.type === "frame_earned") {
+        const info = FRAME_NOTICES[item.data.frame];
+        row.innerHTML = `<img src="img/marco-${item.data.frame}-mini.png" alt="" style="width:24px; height:24px; object-fit:contain; image-rendering:pixelated;">
+                         <div style="flex:1; font-size:0.78rem; color:#2d3748;">¡Ganaste el marco <strong>${info.name}</strong> por participar en el ${info.event}!</div>`;
+        row.onclick = () => {
+          $("modal-notification-inbox").classList.add("hidden");
+          openFrameEarnedModal(item.data.frame);
         };
       } else if (item.type === "ficha_conversion") {
         row.innerHTML = `<span style="color:#f3ca3b; font-size:1.1rem;"><i class="fa fa-ticket"></i></span>
@@ -295,6 +316,23 @@
   // ==========================================
   // CIERRE DE EVENTO: CONVERSIÓN DE TICKETS A POKECOINS
   // ==========================================
+  function openFrameEarnedModal(frame) {
+    const info = FRAME_NOTICES[frame];
+    const btn = $("btn-noti-status-close");
+    if ($("noti-status-title")) $("noti-status-title").innerHTML = `<i class="fa fa-gift"></i> ¡Nuevo marco de foto!`;
+    $("noti-status-message").innerHTML = `<img src="img/marco-${frame}.png" alt="" style="display:block; margin:0 auto 12px; width:96px; height:96px; object-fit:contain; image-rendering:pixelated;">
+      Gracias por participar en el <strong>${info.event}</strong>. Ganaste el marco <strong>${info.name}</strong> para tu foto de perfil.<br>
+      <span style="font-weight:500; color:#718096;">Puedes ponértelo en tu perfil, en <em>Editar perfil → Marco de la foto</em>.</span>`;
+    btn.textContent = "Ir a mi perfil";
+    btn.disabled = false;
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try { await window.supabaseClient.rpc("frames_ack", { p_frame: frame }); } catch (e) { /* se vuelve a avisar */ }
+      location.href = "perfil.html";
+    };
+    $("modal-noti-status").classList.remove("hidden");
+  }
+
   function openFichaConversionModal(info) {
     const supabase = window.supabaseClient;
     const myId = window.currentUserId;

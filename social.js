@@ -4,7 +4,6 @@
 const GAME_TABLE = "user_game_data";
 const TRAINER_TABLE = "trainer_inventory";
 const LOG_TABLE = "trainer_log";
-const ANNOUNCEMENT_TABLE = "announcements";
 
 // Debe coincidir con la función is_admin() de Supabase (la seguridad real está allí;
 // esta lista solo decide si se muestra el botón de borrar en avisos ajenos)
@@ -49,9 +48,10 @@ async function loadSocialHubData() {
   try {
     // 1. Descargar entrenadores registrados y 2. sus inventarios (fotos de
     // perfil y etiquetas), en paralelo: son consultas independientes.
-    const [{ data: allGames }, { data: allInventories }] = await Promise.all([
+    const [{ data: allGames }, { data: allInventories }, frameState] = await Promise.all([
       supabase.from(GAME_TABLE).select("id, trainer_name, user_tag"),
       supabase.from(TRAINER_TABLE).select("user_id, inventory"),
+      ProfileFrames.load(),
     ]);
 
     // Crear un mapa de metadatos rápido
@@ -77,6 +77,7 @@ async function loadSocialHubData() {
           name: trainer.name || trainer.trainer_name || "Entrenador",
           tag: trainer.user_tag || "0000",
           avatar: meta.avatar,
+          frame: frameState.frames[trainer.id] || "",
           tags: meta.tags 
         };
       });
@@ -124,6 +125,8 @@ function renderTrainersDirectory() {
       </div>
       <i class="fa fa-chevron-right" style="color: #cbd5e0; font-size: 0.8rem; margin-left: auto;"></i>
     `;
+
+    ProfileFrames.apply(card.querySelector(".avatar-social-mini"), trainer.frame);
 
     card.onclick = () => {
       window.location.href = `perfil.html?id=${id}`;
@@ -282,7 +285,6 @@ function initFeedTabs(hubReady) {
   // (las cajas de todos los usuarios pesan bastante)
   const lazyLoaders = {
     "trade-market-feed": loadAndRenderTradeMarket,
-    "board-panel": loadAndRenderBoard,
   };
   const loaded = new Set();
 
@@ -300,11 +302,6 @@ function initFeedTabs(hubReady) {
     };
   });
 
-  // La pestaña activa al entrar (Anuncios) también se carga de forma
-  // diferida: se dispara su carga como si se hubiera hecho clic.
-  document.querySelector(".social-tab.active")?.onclick();
-
-  initAnnouncementModal();
 }
 
 // ==========================================
@@ -353,6 +350,7 @@ async function loadAndRenderTradeMarket() {
       </div>
       <div class="trade-market-pokes"></div>
     `;
+    ProfileFrames.apply(row.querySelector(".avatar-social-mini"), trainer.frame);
     row.querySelector(".trade-market-owner").onclick = goToProfile;
 
     const pokesBox = row.querySelector(".trade-market-pokes");
@@ -377,180 +375,7 @@ async function loadAndRenderTradeMarket() {
 }
 
 // ==========================================
-// COMPONENTE 5: TABLÓN DE ANUNCIOS
-// Todo el texto de los usuarios se inserta con textContent (nunca innerHTML)
-// para que nadie pueda inyectar HTML o scripts en el navegador de los demás.
-// ==========================================
-async function loadAndRenderBoard() {
-  const supabase = window.supabaseClient;
-  const feed = $("board-feed");
-
-  // RLS ya oculta los vencidos a los usuarios; el admin sí los recibe, así que se filtran aquí también
-  const { data: announcements, error } = await supabase
-    .from(ANNOUNCEMENT_TABLE)
-    .select("id, user_id, title, activity_type, content, link, created_at, expires_at")
-    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (error) {
-    feed.innerHTML = `<p style="font-size:0.75rem; color:#e53e3e; padding:10px;">Error al cargar el tablón.</p>`;
-    return;
-  }
-
-  feed.innerHTML = "";
-
-  if (!announcements || announcements.length === 0) {
-    feed.innerHTML = `<div class="log-item" style="font-style:italic; color:#718096; border:none; padding:10px;">El tablón está vacío. ¡Sé el primero en publicar un aviso!</div>`;
-    return;
-  }
-
-  announcements.forEach(a => feed.appendChild(buildAnnouncementCard(a)));
-}
-
-function buildAnnouncementCard(a) {
-  const author = userMap[a.user_id];
-  const date = new Date(a.created_at).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-
-  const card = document.createElement("article");
-  card.className = "announcement-card";
-  card.innerHTML = `
-    <div class="announcement-head">
-      <div class="announcement-title"></div>
-    </div>
-    <div class="announcement-meta">
-      <img class="avatar-social-mini" alt="Avatar" />
-      <span class="announcement-author"></span>
-      <span>·</span>
-      <span class="announcement-date"></span>
-    </div>
-    <p class="announcement-content"></p>
-  `;
-
-  card.querySelector(".announcement-title").textContent = a.title;
-
-  if (a.activity_type) {
-    const pill = document.createElement("span");
-    pill.className = "profile-tag-pill announcement-activity";
-    pill.textContent = a.activity_type;
-    pill.title = a.activity_type;
-    card.querySelector(".announcement-head").appendChild(pill);
-  }
-  card.querySelector(".announcement-content").textContent = a.content;
-  card.querySelector(".announcement-date").textContent = date;
-  card.querySelector(".avatar-social-mini").src = author?.avatar || window.MYSTERY_EGG_SPRITE;
-
-  const authorEl = card.querySelector(".announcement-author");
-  authorEl.textContent = author ? `${author.name.toUpperCase()} #${author.tag}` : "Entrenador";
-  if (author) authorEl.onclick = () => { window.location.href = `perfil.html?id=${a.user_id}`; };
-
-  // Solo enlaces http(s); la base de datos también lo exige
-  if (a.link && /^https?:\/\//i.test(a.link)) {
-    const link = document.createElement("a");
-    link.className = "announcement-link";
-    link.href = a.link;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.innerHTML = `<i class="fa fa-external-link"></i> `;
-    link.append(a.link);
-    card.appendChild(link);
-  }
-
-  if (a.user_id === window.currentUserId || isCurrentUserAdmin) {
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "announcement-delete";
-    del.title = "Borrar aviso";
-    del.innerHTML = `<i class="fa fa-trash"></i>`;
-    del.onclick = () => deleteAnnouncement(a.id, card, del);
-    card.querySelector(".announcement-head").appendChild(del);
-  }
-
-  return card;
-}
-
-async function deleteAnnouncement(id, card, btn) {
-  btn.disabled = true;
-  const { data, error } = await window.supabaseClient
-    .from(ANNOUNCEMENT_TABLE)
-    .delete()
-    .eq("id", id)
-    .select("id");
-
-  // Si RLS no lo permite, Supabase no da error: simplemente no borra ninguna fila
-  if (error || !data || data.length === 0) {
-    console.error("No se pudo borrar el aviso:", error);
-    btn.disabled = false;
-    btn.style.color = "#e53e3e";
-    btn.title = "No se pudo borrar el aviso";
-    return;
-  }
-
-  card.remove();
-  if (!$("board-feed").children.length) await loadAndRenderBoard();
-}
-
-function initAnnouncementModal() {
-  const modal = $("modal-new-announcement");
-  const titleInput = $("announcement-title");
-  const activityInput = $("announcement-activity");
-  const contentInput = $("announcement-content");
-  const linkInput = $("announcement-link");
-  const errorEl = $("announcement-error");
-  const submitBtn = $("btn-announcement-submit");
-
-  const showError = (msg) => {
-    errorEl.textContent = msg;
-    errorEl.classList.remove("hidden");
-  };
-
-  contentInput.oninput = () => {
-    $("announcement-count").textContent = `${contentInput.value.length}/280`;
-  };
-
-  $("btn-new-announcement").onclick = () => {
-    titleInput.value = "";
-    activityInput.value = "";
-    contentInput.value = "";
-    linkInput.value = "";
-    contentInput.oninput();
-    errorEl.classList.add("hidden");
-    modal.classList.remove("hidden");
-    titleInput.focus();
-  };
-
-  const close = () => modal.classList.add("hidden");
-  $("btn-announcement-cancel").onclick = close;
-  modal.onclick = (e) => { if (e.target === modal) close(); };
-
-  submitBtn.onclick = async () => {
-    const title = titleInput.value.trim();
-    const activityType = activityInput.value.trim();
-    const content = contentInput.value.trim();
-    const link = linkInput.value.trim();
-
-    if (!title) return showError("Escribe un título.");
-    if (!content) return showError("Escribe el contenido del aviso.");
-    if (link && !/^https?:\/\/\S+$/i.test(link)) return showError("El enlace debe empezar con http:// o https://");
-
-    submitBtn.disabled = true;
-    const { error } = await window.supabaseClient
-      .from(ANNOUNCEMENT_TABLE)
-      .insert({ title, activity_type: activityType || null, content, link: link || null });
-    submitBtn.disabled = false;
-
-    if (error) {
-      console.error("Error al publicar aviso:", error);
-      return showError("No se pudo publicar el aviso. Inténtalo de nuevo.");
-    }
-
-    close();
-    await loadAndRenderBoard();
-  };
-}
-
-// ==========================================
-// COMPONENTE 6: MENÚ LATERAL
+// COMPONENTE 5: MENÚ LATERAL
 // ==========================================
 function initHamburgerMenu() {
   const btnMenu = $("btn-menu");

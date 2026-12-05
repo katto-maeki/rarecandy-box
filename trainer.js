@@ -19,7 +19,9 @@ const ITEM_LABELS_MAP = {
   super: "Super Ball", ultra: "Ultra Ball", master: "Master Ball",
   // Objetos de evento (Promptober): no se venden en la Tienda.
   shinyTicket: "Ticket Shiny", daycarePass: "Pase Guardería", refresco: "Refresco",
-  fossilHelix: "Fósil Hélix", fossilDome: "Fósil Domo", oldAmber: "Ámbar Viejo", fossilRoot: "Fósil Raíz", fossilClaw: "Fósil Garra", fossilSkull: "Fósil Cráneo", fossilArmor: "Fósil Coraza", fossilCover: "Fósil Tapa", fossilPlume: "Fósil Pluma", fossilJaw: "Fósil Mandíbula", fossilSail: "Fósil Aleta"
+  fossilHelix: "Fósil Hélix", fossilDome: "Fósil Domo", oldAmber: "Ámbar Viejo", fossilRoot: "Fósil Raíz", fossilClaw: "Fósil Garra", fossilSkull: "Fósil Cráneo", fossilArmor: "Fósil Coraza", fossilCover: "Fósil Tapa", fossilPlume: "Fósil Pluma", fossilJaw: "Fósil Mandíbula", fossilSail: "Fósil Aleta",
+  // Objetos del Calendario de Adviento.
+  rainbowShard: "Fragmento Arcoíris", safariPass: "Entrada Safari", safariBall: "Safari Ball", pokeToy: "Poké Juguete", lure: "Cebo", repel: "Repelente"
 };
 
 // ESTADO GLOBAL
@@ -62,6 +64,13 @@ const INVENTORY_ITEMS_VISUAL = [
   { key: "fossilPlume", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/plume-fossil.png", onlyIfOwned: true },
   { key: "fossilJaw", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/jaw-fossil.png", onlyIfOwned: true },
   { key: "fossilSail", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/sail-fossil.png", onlyIfOwned: true },
+  // Objetos del Calendario de Adviento: igual que los fósiles, solo si se tienen.
+  { key: "rainbowShard", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/comet-shard.png", onlyIfOwned: true },
+  { key: "safariPass", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/tri-pass.png", onlyIfOwned: true },
+  { key: "safariBall", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/safari-ball.png", onlyIfOwned: true },
+  { key: "pokeToy", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/poke-toy.png", onlyIfOwned: true },
+  { key: "lure", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/lure.png", onlyIfOwned: true },
+  { key: "repel", iconUrl: "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/repel.png", onlyIfOwned: true },
 ];
 
 // Cantidad de casillas vacías decorativas que se agregan al final del grid (estilo inventario RPG).

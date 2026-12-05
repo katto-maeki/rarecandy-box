@@ -1,0 +1,184 @@
+/* Calendario de Adviento: se apoya en eventos.css (estructura de Promptober) y cambia la paleta a Navidad.
+   Paleta: rojo #b8323f · verde #1f5a3d · crema #fff8ec · dorado #e3a82b · tinta #3a221c */
+.adviento{--ink:#3a221c;--purple:#b8323f;--line:#ecd8c1;--pale:#fffaf2;--red:#b8323f;--red-dark:#8f2230;--green:#1f5a3d;--gold:#e3a82b;--cream:#fff8ec}
+.adviento [hidden]{display:none!important}
+.bg-main:has(.adviento){height:auto}
+.screen-frame:has(.adviento){margin:24px 12px;aspect-ratio:auto;min-height:640px}
+
+/* ---------- Colores base sobre eventos.css ---------- */
+.adviento .event-button,.adviento-dialog .event-button{background:var(--red,#b8323f);color:#fff}
+.adviento .event-button:hover:not(:disabled),.adviento-dialog .event-button:hover:not(:disabled){background:#8f2230}
+.adviento .event-button.secondary,.adviento-dialog .event-button.secondary{background:#fbeee0;color:#6b2a22;border-color:#ecd0b6}
+.adviento .event-button.secondary:hover:not(:disabled),.adviento-dialog .event-button.secondary:hover:not(:disabled){background:#f4dcc6;color:#6b2a22}
+.adviento .event-tabs button{color:#7a5a4e}.adviento .event-tabs button[aria-selected=true]{border-color:#b8323f;color:#3a221c}
+.adviento .event-status{background:#fbeee0}.adviento .event-status.success{background:#e1f1de;color:#1f4d2f}
+.adviento .card-heading{background:#f6e3cf}.adviento .card-heading span{color:#7a5a4e}
+.adviento :focus-visible,.adviento-dialog :focus-visible{outline:3px solid #e3a82b;outline-offset:3px}
+.adviento .section-intro p,.adviento .event-hint,.adviento-dialog .event-hint{color:#7a5a4e}
+.adviento .prompt-feed-list li{border-left-color:#1f5a3d;background:#fffaf2}
+.adviento .submission-row{background:#fffaf2;border-color:#ecd8c1}.adviento .submission-row a{color:#8f2230}
+.adviento input,.adviento select,.adviento-dialog input,.adviento-dialog select{border-color:#e2c5a8;color:#3a221c}
+.adviento-dialog{border-color:#e2c5a8;background:#fffaf2;color:#3a221c}.adviento-dialog .dialog-heading button{color:#b8323f}
+.adviento-dialog .history-row{background:#fff;border-color:#ecd8c1}
+.adviento-dialog::backdrop{background:#1c0f0caa}
+.adviento-dialog.choose-dialog{width:min(820px,calc(100% - 28px))}
+.choose-dialog .dialog-heading{position:sticky;top:-24px;z-index:2;background:#fffaf2;margin:-24px -24px 16px;padding:20px 24px 12px;border-bottom:1px solid #ecd8c1}
+.choose-dialog .ghost-actions{position:sticky;bottom:-24px;z-index:2;background:#fffaf2;margin:12px -24px -24px;padding:12px 24px 16px;border-top:1px solid #ecd8c1}
+.choose-dialog .event-eyebrow{color:#b8323f;margin:0 0 2px}
+.choose-search{margin-bottom:12px}
+.choose-grid{min-height:120px}
+.adviento-dialog label.ghost-option{border-color:#ecd8c1}
+.adviento-dialog .ghost-option:hover{border-color:#e3a82b}
+.adviento-dialog .ghost-option:has(input:checked){border-color:#1f5a3d;background:#e7f4e2;box-shadow:0 0 0 3px #bfe3b2}
+.adviento-dialog .ghost-types{color:#8f2230}
+.ghost-buttons{display:flex;gap:8px}
+
+/* ---------- Sprites del tileset ---------- */
+.px{--s:3;display:block;flex:none;width:calc(var(--w) * var(--s) * 1px);height:calc(var(--h) * var(--s) * 1px);
+  background:url("img/navidad-tileset.png") no-repeat calc(var(--x) * var(--s) * -1px) calc(var(--y) * var(--s) * -1px) / calc(416px * var(--s)) calc(384px * var(--s));
+  image-rendering:pixelated}
+
+/* ---------- La habitación ----------
+   Escena fija de 960×560 px de diseño. adviento.js ajusta --k (zoom) al ancho de la tarjeta;
+   si no cabe, el visor se desliza en horizontal (la página no). Los regalos se colocan en
+   coordenadas de la escena (--gx, --gy = centro de la base del regalo). */
+.house-card{overflow:hidden}
+.room-viewport{position:relative;overflow-x:auto;overflow-y:hidden;background:#5b2a1e;overscroll-behavior-x:contain;scrollbar-width:thin}
+.room{--s:3;position:relative;width:960px;height:560px;zoom:var(--k,1);overflow:hidden}
+.room .px{position:absolute}
+.room-wall{position:absolute;left:0;right:0;top:0;height:340px;
+  background:
+    linear-gradient(to bottom,transparent 0 322px,#7a3b22 322px 328px,#a0562f 328px),
+    repeating-linear-gradient(90deg,#8f2a33 0 18px,#a3343e 18px 36px)}
+.garland-row{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;overflow:hidden;z-index:2}
+.room .garland-row .px{position:static}
+/* Ventana con noche nevada y alféizar */
+.window{position:absolute;left:60px;top:70px;width:170px;height:150px;border:8px solid #f4e5cc;border-radius:85px 85px 4px 4px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(#1c2a55,#3c5a8f);box-shadow:inset 0 0 0 3px #c9a77c}
+.window:before,.window:after{content:"";position:absolute;background:#f4e5cc;z-index:1}
+.window:before{left:50%;top:0;bottom:0;width:6px;transform:translateX(-50%)}
+.window:after{top:52%;left:0;right:0;height:6px}
+.window-snow{position:absolute;inset:-150px 0 0;background-image:radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#dbe7ff 1px,transparent 1.6px);
+  background-size:26px 26px,17px 17px;background-position:0 0,8px 5px;animation:snow 7s linear infinite}
+.room .window-candles{--s:2;left:50%;bottom:-2px;transform:translateX(-50%);z-index:2}
+@keyframes snow{to{transform:translateY(150px)}}
+.sill{position:absolute;left:44px;top:220px;width:202px;height:12px;background:#f4e5cc;border-radius:3px;box-shadow:0 4px 0 #c9a77c}
+/* Repisa con corona */
+.room .wreath{--s:2;left:347px;top:62px}
+.shelf{position:absolute;left:290px;top:150px;width:150px;height:10px;background:#7a4a2a;border-radius:2px;box-shadow:0 3px 0 #4e2c18}
+.shelf:before,.shelf:after{content:"";position:absolute;top:10px;width:8px;height:18px;background:#4e2c18;clip-path:polygon(0 0,100% 0,0 100%)}
+.shelf:before{left:18px}.shelf:after{right:18px;transform:scaleX(-1)}
+.room .poinsettia{--s:2;left:398px;top:110px}
+/* Chimenea */
+.fireplace{position:absolute;left:700px;top:170px;width:200px;height:170px;
+  background:linear-gradient(#5b2a1e,#5b2a1e) top/100% 16px no-repeat,repeating-linear-gradient(0deg,#c76e4c 0 14px,#8e4630 14px 16px),#c76e4c;
+  border-radius:4px 4px 0 0;box-shadow:0 0 0 4px #5b2a1e}
+.fireplace:before{content:"";position:absolute;left:-12px;right:-12px;top:-4px;height:18px;background:#e8d2b0;border-radius:3px;box-shadow:0 4px 0 #b89268}
+.fireplace .fire{position:absolute;left:50%;bottom:0;width:110px;height:92px;transform:translateX(-50%);background:#2a1410;border-radius:55px 55px 0 0;overflow:hidden;box-shadow:inset 0 0 0 5px #5b2a1e}
+.fire i{position:absolute;bottom:6px;width:26px;height:44px;border-radius:50% 50% 40% 40%;background:radial-gradient(ellipse at 50% 80%,#ffe680 0 25%,#ff9a2a 45%,#e0391f 70%,transparent 72%);
+  animation:flicker 1.2s ease-in-out infinite alternate;transform-origin:bottom center}
+.fire i:nth-child(1){left:22px}.fire i:nth-child(2){left:42px;height:56px;animation-delay:-.4s}.fire i:nth-child(3){left:62px;animation-delay:-.8s}
+.fire:after{content:"";position:absolute;left:16px;right:16px;bottom:2px;height:10px;background:#6a3a1e;border-radius:4px}
+@keyframes flicker{to{transform:scaleY(.8) scaleX(1.08)}}
+.room .mantel-candles{--s:2;left:50%;top:-50px;transform:translateX(-50%)}
+.room .stocking{--s:2;top:14px;z-index:2}.room .s1{left:14px}.room .s2{right:14px}
+/* Suelo, alfombra y adornos de pie */
+.room-floor{position:absolute;left:0;right:0;top:340px;bottom:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 34px),repeating-linear-gradient(90deg,#c58b55 0 70px,#a8703f 70px 72px);
+  box-shadow:inset 0 10px 14px -8px rgba(0,0,0,.35)}
+.rug{position:absolute;left:655px;top:78px;width:295px;height:118px;border-radius:50%;
+  background:repeating-radial-gradient(ellipse at center,#b8323f 0 14px,#8f2230 14px 18px,#e3a82b 18px 20px,#b8323f 20px 30px);box-shadow:0 5px 0 rgba(60,25,10,.25)}
+.room .tree,.room .teddy,.room .nutcracker{transform:translate(-50%,-100%)}
+.room .tree{left:480px;top:354px;z-index:354;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+.friend{--u:1.5px;position:absolute;width:calc(96 * var(--u));height:calc(96 * var(--u));margin:calc(var(--foot) * -1 * var(--u)) 0 0 calc(-48 * var(--u));pointer-events:none;
+  transform-origin:50% calc(var(--foot) * var(--u));animation:friend-bob 1.8s ease-in-out var(--delay) infinite alternate}
+.friend img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.friend-hat{position:absolute;width:calc(14 * var(--u));height:calc(10 * var(--u));left:calc((var(--hx) - 6.5) * var(--u));top:calc((var(--hy) - 9) * var(--u));transform:rotate(var(--hat-tilt));transform-origin:46% 90%}
+@keyframes friend-bob{from{transform:scaleY(1)}to{transform:scaleY(.955)}}
+@media(prefers-reduced-motion:reduce){.friend{animation:none}}
+.room .teddy{left:262px;top:392px;z-index:392}
+.room .nutcracker{--s:2;left:662px;top:356px;z-index:356}
+
+/* ---------- Regalos repartidos ---------- */
+.gift-layer{list-style:none;margin:0;padding:0;position:absolute;inset:0;pointer-events:none}
+.gift-slot{position:absolute;left:calc(var(--gx) * 1px);top:calc(var(--gy) * 1px);z-index:var(--gy);pointer-events:auto}
+.gift{position:absolute;left:0;top:0;transform:translate(-50%,-100%) rotate(var(--tilt,0deg));transform-origin:50% 100%;isolation:isolate;
+  display:block;padding:0;border:0;background:transparent;cursor:pointer;font:inherit;color:inherit;line-height:0;border-radius:8px}
+.room .gift .px{position:relative}
+.gift .gift-box{--s:3!important;filter:drop-shadow(0 4px 0 rgba(60,25,10,.35));transition:transform .15s}
+.gift-slot.special .gift .gift-box{--s:4!important}
+.gift:hover .gift-box{transform:translateY(-4px)}
+.gift-tag{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%) rotate(calc(var(--tilt,0deg) * -1));min-width:26px;padding:1px 6px;border-radius:20px;text-align:center;
+  white-space:nowrap;font:800 11px/1.3 "Nunito",sans-serif;background:#fff8ec;color:#3a221c;border:2px solid #e2c5a8;box-shadow:0 2px 0 rgba(60,25,10,.3)}
+.gift-ribbon{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) rotate(calc(var(--tilt,0deg) * -1));white-space:nowrap;font:800 10px/1 "Nunito",sans-serif;letter-spacing:.3px;
+  color:#fff;background:#1f5a3d;padding:4px 8px;border-radius:20px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.gift.pending .gift-tag{background:#ffe9b8;border-color:#d9a43a}
+.gift.pending .gift-tag:after{content:" ⏳";font-size:9px}
+.gift.rejected .gift-tag{background:#ffd9dd;border-color:#c74652}
+.gift.rejected .gift-tag:after{content:" !";color:#a32333}
+.gift.ready:before{content:"";position:absolute;inset:-18px;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(255,226,120,.9) 0,rgba(255,226,120,0) 68%)}
+.gift.ready .gift-box{animation:gift-wiggle 1.6s ease-in-out infinite}
+.gift.ready .gift-tag{background:#d8f2cf;border-color:#2f7a4a}
+.gift.ready .gift-ribbon{background:#b8323f}
+.gift.opened .gift-tag{background:#fbe6a8;border-color:#c99223}
+.gift.opened .gift-tag:before{content:"✓ "}
+.gift-prize{width:46px;height:46px;object-fit:contain;image-rendering:pixelated;padding:5px;border-radius:50%;
+  background:radial-gradient(circle,#fff8ec 0 55%,rgba(255,248,236,0) 70%)}
+.gift-prize.poke{width:64px;height:64px;padding:0}
+.gift.locked .gift-box{filter:saturate(.55) drop-shadow(0 4px 0 rgba(60,25,10,.35))}
+.gift.locked .gift-tag:after{content:" 🔒";font-size:9px}
+.gift.expired{opacity:.6}.gift.expired .gift-box{filter:grayscale(1)}
+@keyframes gift-wiggle{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-7deg) translateY(-3px)}80%{transform:rotate(6deg) translateY(-3px)}90%{transform:rotate(-3deg)}}
+.room-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 16px;font-size:12px;color:#7a5a4e;background:#fffaf2;border-top:1px solid #ecd8c1}
+.tag-dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid;margin-right:-8px;vertical-align:-1px}
+.tag-dot.pending{background:#ffe9b8;border-color:#d9a43a}.tag-dot.approved{background:#d8f2cf;border-color:#2f7a4a}
+.tag-dot.rejected{background:#ffd9dd;border-color:#c74652}.tag-dot.opened{background:#fbe6a8;border-color:#c99223}
+
+/* ---------- Progreso y especiales ---------- */
+.advent-row{margin-top:14px}
+.progress-body{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px 28px;align-items:center}
+.progress-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.progress-stats div+div{border-left:1px solid #ecd8c1}
+.progress-stats strong{display:block;font-size:22px;color:#8f2230}.progress-stats small{font-size:11px;color:#7a5a4e}
+.legend-goal-top{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-bottom:6px}
+.legend-bar{height:10px;border-radius:99px;background:#f0e0cf;overflow:hidden}
+.legend-bar span{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#1f5a3d,#3f8f5f);transition:width .4s}
+.legend-goal .event-hint{margin-top:8px}
+
+.advent-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.advent-grid .prompt-day{padding:6px 4px;font-size:16px;line-height:1.1}
+.advent-grid .prompt-day em{display:block;margin:3px 0 2px;font-style:normal;font-size:11px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+@media(max-width:420px){.advent-grid{grid-template-columns:repeat(3,1fr)}}
+.gift-history{display:flex;align-items:center;gap:12px}
+.gift-history img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;flex:none}
+
+/* ---------- Revelar regalo ---------- */
+.reveal-dialog{text-align:center}
+.reveal-stage{position:relative;height:220px;display:grid;place-items:center;overflow:hidden}
+.reveal-stage>*{grid-area:1/1}
+.reveal-glow{width:220px;height:220px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(227,168,43,.35) 0 12deg,rgba(227,168,43,0) 12deg 30deg),radial-gradient(circle,#fff1c4 0 30%,rgba(255,241,196,0) 68%);
+  animation:spin 9s linear infinite}
+.reveal-box{filter:drop-shadow(0 6px 0 rgba(60,25,10,.3));transition:transform .25s ease-in,opacity .25s}
+.reveal-prize{width:128px;height:128px;object-fit:contain;image-rendering:pixelated;opacity:0;transform:scale(.3)}
+.reveal-prize.poke{width:170px;height:170px}
+.reveal-prize.shiny{filter:drop-shadow(0 0 10px #ffe17a)}
+.reveal-stage.opening .reveal-box{animation:gift-shake .3s ease-in-out infinite}
+.reveal-stage.opened .reveal-box{transform:scale(1.6);opacity:0}
+.reveal-stage.opened .reveal-prize{opacity:1;transform:scale(1);transition:transform .35s cubic-bezier(.2,1.6,.4,1) .1s,opacity .2s .1s}
+.reveal-text{font-weight:800;min-height:3em}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes gift-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+
+/* ---------- Pantallas pequeñas ---------- */
+@media(max-width:760px){
+  .screen-frame:has(.adviento){margin:10px;width:calc(100% - 20px)}
+  .progress-body{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .gift-history img{width:38px;height:38px}
+}
+@media(prefers-reduced-motion:reduce){
+  .window-snow,.fire i,.gift.ready .gift-box,.reveal-glow,.reveal-stage.opening .reveal-box{animation:none!important}
+  .reveal-box,.reveal-prize,.gift .gift-box{transition:none!important}
+}

@@ -1,0 +1,19 @@
+/* Marcos de perfil. --p = tamaño de la foto en cada lugar. */
+.framed{--p:45px;position:relative;display:inline-block;flex:none;width:var(--p);height:var(--p);line-height:0}
+.framed>img:first-child{box-sizing:border-box;width:100%!important;height:100%!important;border:0!important;box-shadow:none!important}
+.avatar-container .framed{--p:85px}
+.trade-market-owner .framed{--p:32px}
+
+.frame-deco{position:absolute;left:50%;top:50%;width:150%;height:150%;max-width:none;transform:translate(-50%,-50%);image-rendering:pixelated;pointer-events:none}
+.framed-bruja .frame-deco{width:188%;height:188%;transform:translate(-50%,-60%)}
+/* Espacio para que el marco no toque el texto ni las tarjetas vecinas. */
+.framed-corona{margin:calc(var(--p) * .25)}
+.framed-bruja{margin:calc(var(--p) * .55) calc(var(--p) * .28) calc(var(--p) * .26)}
+.avatar-container .framed{margin:0 24px 10px 24px}
+@media (max-width: 768px) {.avatar-container .framed-bruja{margin-top:16px}}
+.frame-picker{display:flex;flex-wrap:wrap;gap:10px}
+.frame-option{display:flex;flex-direction:column;align-items:center;gap:3px;width:118px;padding:8px;background:#fff;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;font-size:.72rem;font-weight:700;color:#4a5568;text-align:center}
+.frame-option:has(input:checked){border-color:#c957b0;background:#fdf3fb}
+.frame-option img,.frame-none{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;color:#a0aec0;font-size:1.4rem}
+.frame-option small{font-weight:400;color:#718096}
+.frame-empty{align-self:center;flex:1;min-width:160px;margin:0;font-size:.72rem;color:#718096}

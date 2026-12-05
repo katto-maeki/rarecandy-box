@@ -11,7 +11,8 @@ const LABELS = {
     friendship: "Pulsera Amistad", starCrystal: "Cristal Estelar", passport: "Pasaporte Regional", panquecito: "Panquecito", curry: "Curry",
     poke: "Poké Ball", super: "Super Ball", ultra: "Ultra Ball", master: "Master Ball",
     shinyTicket: "Ticket Shiny", daycarePass: "Pase Guardería", refresco: "Refresco",
-    fossilHelix: "Fósil Hélix", fossilDome: "Fósil Domo", oldAmber: "Ámbar Viejo", fossilRoot: "Fósil Raíz", fossilClaw: "Fósil Garra", fossilSkull: "Fósil Cráneo", fossilArmor: "Fósil Coraza", fossilCover: "Fósil Tapa", fossilPlume: "Fósil Pluma", fossilJaw: "Fósil Mandíbula", fossilSail: "Fósil Aleta"
+    fossilHelix: "Fósil Hélix", fossilDome: "Fósil Domo", oldAmber: "Ámbar Viejo", fossilRoot: "Fósil Raíz", fossilClaw: "Fósil Garra", fossilSkull: "Fósil Cráneo", fossilArmor: "Fósil Coraza", fossilCover: "Fósil Tapa", fossilPlume: "Fósil Pluma", fossilJaw: "Fósil Mandíbula", fossilSail: "Fósil Aleta",
+    rainbowShard: "Fragmento Arcoíris", safariPass: "Entrada Safari", safariBall: "Safari Ball", pokeToy: "Poké Juguete", lure: "Cebo", repel: "Repelente"
 };
 
 const REGION_MAP = {
@@ -58,6 +59,7 @@ const ACTIVITY_TYPE_INFO = {
     evolution:            { label: "Evolución (Sistema)",    color: "#d97706", icon: "💥" },
     trade:                { label: "Intercambio (Sistema)",  color: "#2563eb", icon: "🤝" },
     gacha_close:          { label: "Cierre de Evento",       color: "#059669", icon: "🎟️" },
+    adviento:             { label: "Calendario de Adviento", color: "#b8323f", icon: "🎄" },
     gacha_roll:           { label: "Gachapón",                color: "#c957b0", icon: "🎰" },
     gacha_reward:         { label: "Recompensa de Álbum",    color: "#c957b0", icon: "⭐" }
 };

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calendario de Adviento - Rare Candy!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+
+  <link rel="stylesheet" href="base.css" />
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="eventos.css" />
+  <link rel="stylesheet" href="adviento.css" />
+</head>
+
+<body class="bg-main">
+  <div class="screen-frame">
+
+    <header class="top-bar">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button id="btn-menu" class="nav-btn-icon" title="Abrir Menú" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">
+          <i class="fa fa-bars"></i>
+        </button>
+        <span class="top-bar-title">Eventos</span>
+      </div>
+
+      <div class="top-bar-right">
+        <button id="btn-noti-bell" class="btn-tiny hidden" style="background: #ffffff; color: #232542; border: 1px solid #ffffff; position: relative; padding: 6px 12px; font-weight: 700; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s;">
+          <i class="fa fa-bell" style="color: #c957b0; margin-right: 2px;"></i> <span id="noti-count" style="color: #c957b0;">0</span> Alerta(s)
+        </button>
+        <span class="top-bar-trainer" id="trainer-label">Entrenador: ???</span>
+      </div>
+    </header>
+
+    <nav id="side-menu" class="side-nav hidden">
+      <div class="side-nav-content">
+        <button id="btn-close-menu" class="close-btn">&times;</button>
+        <h3 class="menu-title">MENÚ</h3>
+        <div class="menu-links">
+          <a href="perfil.html" class="menu-link"><i class="fa fa-user"></i> Perfil</a>
+          <a href="social.html" class="menu-link"><i class="fa fa-users"></i> Plaza Sorelle</a>
+          <a href="cajapkm.html" class="menu-link"><i class="fa fa-archive"></i> Caja pokémon</a>
+          <a href="trainer.html" class="menu-link"><i class="fa fa-briefcase"></i> Inventario</a>
+          <a href="actividades.html" class="menu-link"><i class="fa fa-list-alt"></i> Actividades</a>
+          <a href="guarderia.html" class="menu-link"><i class="fa fa-asterisk"></i> Incubadora</a>
+          <a href="tienda.html" class="menu-link"><i class="fa fa-shopping-cart"></i> Tienda Pokémon</a>
+          <a href="pokedex.html" class="menu-link"><i class="fa fa-search"></i> Pokédex Comunitaria</a>
+          <a href="eventos.html" class="menu-link"><i class="fa fa-star"></i> Eventos</a>
+          <a href="tablas.html" class="menu-link"><i class="fa fa-question-circle"></i> Info. General</a>
+          <hr style="border: 0; border-top: 1px dashed #c957b0; margin: 10px 0;">
+          <a href="#" id="btn-logout-side" class="menu-link" style="color: #e53e3e;"><i class="fa fa-sign-out"></i> Salir</a>
+        </div>
+      </div>
+    </nav>
+
+
+    <main class="promptober adviento" id="adviento" aria-busy="true">
+      <h1 class="visually-hidden">Calendario de Adviento</h1>
+      <div id="event-status" class="event-status" role="status" aria-live="polite">Encendiendo las luces…</div>
+      <div class="event-toolbar"><div class="event-tabs" role="tablist" aria-label="Secciones del Calendario de Adviento">
+        <button id="tab-house" role="tab" aria-selected="true" aria-controls="panel-house" data-tab="house" tabindex="0">La casa</button><button id="tab-prompts" role="tab" aria-selected="false" aria-controls="panel-prompts" data-tab="prompts" tabindex="-1">Mis prompts</button><button id="tab-admin" role="tab" aria-selected="false" aria-controls="panel-admin" data-tab="admin" tabindex="-1" hidden>Administrar</button>
+      </div><button class="event-button" data-dialog="prompt-dialog" id="register-prompt" disabled>＋ Registrar prompt</button></div>
+
+      <section id="panel-house" role="tabpanel" aria-labelledby="tab-house">
+        <section class="event-card house-card" aria-labelledby="house-title">
+          <div class="card-heading"><h2 id="house-title">Casa de los regalos</h2><span id="today-label">—</span></div>
+          <!-- La escena mide 960×560 "píxeles de diseño"; adviento.js la escala con zoom al ancho disponible
+               y, si no cabe (móvil), se recorre deslizando dentro de la tarjeta. -->
+          <div class="room-viewport" id="room-viewport">
+            <div class="room" id="room">
+              <div class="room-wall" aria-hidden="true">
+                <div class="garland-row"><span class="px" data-sprite="garland"></span><span class="px" data-sprite="garland"></span><span class="px" data-sprite="garland"></span><span class="px" data-sprite="garland"></span><span class="px" data-sprite="garland"></span></div>
+                <div class="window"><div class="window-snow"></div><span class="px window-candles" data-sprite="candles"></span></div>
+                <div class="sill"></div>
+                <span class="px wreath" data-sprite="wreath"></span>
+                <div class="shelf"></div>
+                <span class="px poinsettia" data-sprite="poinsettia"></span>
+                <div class="fireplace">
+                  <span class="px mantel-candles" data-sprite="candlesGold"></span>
+                  <div class="fire"><i></i><i></i><i></i></div>
+                  <span class="px stocking s1" data-sprite="stocking"></span>
+                  <span class="px stocking s2" data-sprite="stocking2"></span>
+                </div>
+              </div>
+              <div class="room-floor" aria-hidden="true"><div class="rug"></div></div>
+              <span class="px tree" data-sprite="tree" aria-hidden="true"></span>
+              <span class="px teddy" data-sprite="teddy" aria-hidden="true"></span>
+              <span class="px nutcracker" data-sprite="nutcracker" aria-hidden="true"></span>
+              <div id="room-friends" aria-hidden="true"></div>
+              <ol class="gift-layer" id="gift-floor" aria-label="Regalos del 1 al 31"></ol>
+            </div>
+          </div>
+          <p class="room-legend"><span class="tag-dot pending"></span> En revisión <span class="tag-dot approved"></span> ¡Listo para abrir! <span class="tag-dot rejected"></span> Corregir <span class="tag-dot opened"></span> Abierto</p>
+        </section>
+        <div class="advent-row">
+          <section class="event-card advent-progress" aria-labelledby="progress-title">
+            <div class="card-heading"><h2 id="progress-title">Tu calendario</h2><span>31 prompts · 2 regalos para todos</span></div>
+            <div class="progress-body">
+              <div class="progress-stats"><div><strong id="stat-registered">—</strong><small>registrados</small></div><div><strong id="stat-approved">—</strong><small>aprobados</small></div><div><strong id="stat-opened">—</strong><small>regalos abiertos</small></div></div>
+              <div class="legend-goal"><div class="legend-goal-top"><span>🎁 Regalo sorpresa extra del 25</span><span id="legend-goal-count">—/15</span></div><div class="legend-bar" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="15" id="legend-bar"><span></span></div><p id="legend-goal-text" class="event-hint"></p></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-prompts" role="tabpanel" aria-labelledby="tab-prompts" hidden>
+        <div class="section-intro"><h2>Tus 31 prompts</h2><p>Narrativa o dibujo (<strong>máximo 7 dibujos</strong>), en el orden que quieras. Cada prompt aprobado abre <strong>su regalo numerado</strong>. Los regalos 25 y 31 son para todos: se abren ese día aunque no tengas su prompt, pero sus prompts también suman a tu total.</p></div>
+        <div id="prompt-grid" class="prompt-grid advent-grid"></div>
+        <p class="event-hint">Gris: puedes registrarlo · Amarillo: en revisión · Verde: aprobado · Rojo: necesita corrección.</p>
+        <section class="event-card prompt-feed" aria-labelledby="feed-title"><div class="card-heading"><h2 id="feed-title">Bitácora de prompts</h2><span>Últimos aprobados de la casa</span></div><ul id="prompt-feed" class="prompt-feed-list"></ul></section>
+      </section>
+
+      <section id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+        <div class="section-intro"><h2>Revisión de participaciones</h2><p>Aprobar deja abrir el regalo de ese número. Rechazar permite corregir el enlace (escribe el motivo).</p></div>
+        <button class="event-button secondary" id="refresh-admin">Actualizar pendientes</button>
+        <div id="review-list" class="submission-list"></div>
+      </section>
+      <noscript>Activa JavaScript para participar en el Calendario de Adviento.</noscript>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="bottom-hint">Calendario de Adviento · ¡Felices fiestas! 🎄</div>
+      <div class="bottom-actions">
+        <button class="top-help-btn" data-dialog="rules-dialog">Cómo jugar</button>
+        <button class="top-help-btn" data-dialog="history-dialog">Mis regalos</button>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="event-dialog adviento-dialog" id="prompt-dialog" aria-labelledby="prompt-title"><div class="dialog-heading"><h2 id="prompt-title">Registrar prompt</h2><button type="button" data-close aria-label="Cerrar">×</button></div><p>Publica tu prompt y envíalo a revisión. Al aprobarse, podrás abrir el regalo con ese número (el 25 y el 31 tienen su propia sorpresa).</p><form id="prompt-form"><label>Número del prompt<select id="prompt-number" required></select></label><label>Modalidad<select id="prompt-format" required><option value="narrativa">Narrativa</option><option value="dibujo">Dibujo</option></select></label><label>Enlace a tu publicación<input id="prompt-url" type="url" required maxlength="2000" placeholder="https://www.facebook.com/..."></label><p class="event-hint" id="drawing-hint"></p><p class="event-hint">No se admiten drabbles ni edits.</p><button class="event-button">Enviar a revisión</button></form></dialog>
+  <dialog class="event-dialog adviento-dialog" id="submission-dialog" aria-labelledby="submission-title"><div class="dialog-heading"><h2 id="submission-title">Prompt</h2><button type="button" data-close aria-label="Cerrar">×</button></div><p id="submission-status"></p><div id="submission-note" class="submission-note" hidden><strong>Nota de corrección</strong><p id="submission-note-text"></p></div><p id="submission-help" class="event-hint" hidden>Si crees que ha habido una confusión, acércate con un poke-guía.</p><div class="confirm-actions"><button type="button" class="event-button secondary" data-close>Continuar</button><button type="button" class="event-button" id="submission-resend" hidden>Corregir y enviar a revisión</button></div></dialog>
+  <dialog class="event-dialog adviento-dialog reveal-dialog" id="reveal-dialog" aria-labelledby="reveal-title"><div class="dialog-heading"><h2 id="reveal-title">Regalo</h2><button type="button" data-close aria-label="Cerrar">×</button></div><div class="reveal-stage" id="reveal-stage" aria-hidden="true"></div><p id="reveal-text" class="reveal-text" aria-live="polite"></p><div class="confirm-actions"><button type="button" class="event-button" data-close>¡Gracias!</button></div></dialog>
+  <dialog class="event-dialog adviento-dialog choose-dialog" id="choose-dialog" aria-labelledby="choose-title"><div class="dialog-heading"><div><p class="event-eyebrow" id="choose-eyebrow">REGALO DEL 25</p><h2 id="choose-title">Elige tu Pokémon</h2></div><button type="button" data-close aria-label="Cerrar">×</button></div><p id="choose-intro"></p><label class="choose-search" id="choose-search-label" hidden>Buscar por nombre o número<input id="choose-search" type="search" autocomplete="off" placeholder="Eevee, 133…"></label><form id="choose-form"><fieldset class="ghost-fieldset"><legend class="visually-hidden">Pokémon disponibles</legend><div id="choose-grid" class="ghost-grid choose-grid"></div></fieldset><div class="ghost-actions"><p id="choose-status" class="event-hint"></p><div class="ghost-buttons"><button type="button" class="event-button secondary" data-close>Cancelar</button><button class="event-button" id="claim-pokemon" disabled>Llevar a mi caja</button></div></div></form></dialog>
+  <dialog class="event-dialog adviento-dialog" id="rules-dialog" aria-labelledby="rules-title"><div class="dialog-heading"><h2 id="rules-title">Cómo jugar</h2><button type="button" data-close aria-label="Cerrar">×</button></div><ol class="event-rules"><li>Hay <strong>31 prompts</strong>, uno por día. Puedes registrarlos en el orden que quieras entre el 1 y el 31 de diciembre: el prompt 29 se puede hacer el día 5.</li><li>Se aceptan <strong>narrativas</strong> y <strong>dibujos</strong>, con un máximo de <strong>7 dibujos</strong>. No se aceptan edits.</li><li>Cuando un poke-guía <strong>aprueba</strong> tu prompt, se abre el regalo con ese número. Dentro hay un regalo al azar de la bolsa navideña, que llega directo a tu mochila o a tu caja Pokémon.</li><li>Los regalos <strong>25 y 31</strong> son sorpresas <strong>para todos</strong>: no hace falta su prompt para abrirlos, aunque sus prompts también cuentan para tu total. Si el 25 tienes <strong>15 prompts registrados</strong>, ese día te espera además un regalo extra.</li><li>Los regalos del 25 y del 31 <strong>solo se abren ese día</strong>: pasada la fecha ya no se pueden recibir.</li></ol></dialog>
+  <dialog class="event-dialog adviento-dialog" id="history-dialog" aria-labelledby="history-title"><div class="dialog-heading"><h2 id="history-title">Mis regalos</h2><button type="button" data-close aria-label="Cerrar">×</button></div><div id="event-history"></div></dialog>
+
+  <div class="modal-backdrop hidden" id="modal-view-proposal">
+    <div class="modal" style="width: 520px; max-width: 95%;">
+      <h3 class="modal-title">📬 Propuesta de Intercambio Entrante</h3>
+      <div class="modal-body" style="padding: 10px 0;">
+        <p id="view-proposal-headline" style="font-size: 0.82rem; margin-bottom: 14px; color: #4a5568; text-align:center;">Cargando propuesta...</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f7fafc; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+          <div id="view-card-sender" style="text-align: center; background: white; padding: 8px; border-radius: 6px; border: 1px solid #edf2f7;"></div>
+          <div id="view-card-receiver" style="text-align: center; background: white; padding: 8px; border-radius: 6px; border: 1px solid #edf2f7;"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between;">
+        <button class="btn-secondary" id="btn-proposal-decline" style="background: #e53e3e; color:white; border-color:#c53030;">Rechazar</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" id="btn-proposal-close">Cerrar</button>
+          <button class="btn-primary" id="btn-proposal-accept" style="background: #48bb78;">Aceptar Intercambio</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-notification-inbox">
+    <div class="modal" style="width: 480px; max-width: 95%; border-radius: 14px; overflow: hidden; background: white;">
+      <h3 class="modal-title" style="margin: 0; background: #dac6f0; color: #232542;"><i class="fa fa-envelope-open"></i> Buzón de Notificaciones</h3>
+      <div class="modal-body" style="padding: 16px 20px;">
+        <p style="font-size: 0.78rem; color: #718096; margin-bottom: 12px; font-weight: 600;">Selecciona una notificación:</p>
+        <div id="inbox-list-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto;"></div>
+      </div>
+      <div class="modal-footer" style="padding: 12px 20px; background: #f7fafc; border-top: 1px solid #edf2f7; display: flex; justify-content: flex-end;">
+        <button class="btn-secondary" onclick="document.getElementById('modal-notification-inbox').classList.add('hidden')">Cerrar Buzón</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-noti-status">
+    <div class="modal" style="width: 460px; max-width: 95%; border-radius: 14px; overflow: hidden; background: white;">
+      <h3 class="modal-title" id="noti-status-title" style="margin: 0; background: #c957b0; color: white;"><i class="fa fa-bullhorn"></i> Alerta de Intercambio</h3>
+      <div class="modal-body" style="text-align: center; padding: 30px 20px; display: flex; flex-direction: column; gap: 12px; align-items: center;">
+        <p id="noti-status-message" style="font-size: 0.88rem; color: #2d3748; line-height: 1.6; font-weight: 600; margin: 0; padding: 0 10px;"></p>
+      </div>
+      <div class="modal-footer" style="padding: 12px 20px; background: #f7fafc; border-top: 1px solid #edf2f7; display: flex; justify-content: center;">
+        <button class="btn-primary" id="btn-noti-status-close" style="background: #c957b0; color: white; padding: 6px 30px; border-radius: 6px; font-weight: 700; border: none; cursor: pointer;">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./core.js"></script>
+  <script src="./notifications.js"></script>
+  <script src="./adviento.js"></script>
+</body>
+</html>
