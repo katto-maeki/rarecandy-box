@@ -119,7 +119,7 @@ async function openTradeProposalModal() {
 
     const receiverContainer = $("proposal-receiver-pool");
     receiverContainer.innerHTML = "";
-    const receiverTrades = ownedPokemonPool.filter(p => p.forTrade === true);
+    const receiverTrades = ownedPokemonPool.filter(window.isTradablePokemon);
 
     if (receiverTrades.length === 0) {
       receiverContainer.innerHTML = `<p style="font-size:0.65rem; color:#e53e3e; grid-column:1/-1;">Este isleño no tiene pokémon para intercambiar.</p>`;
@@ -158,7 +158,7 @@ async function openTradeProposalModal() {
 
     const senderContainer = $("proposal-sender-pool");
     senderContainer.innerHTML = "";
-    const myTrades = visitorOwnTradePool.filter(p => p.forTrade === true);
+    const myTrades = visitorOwnTradePool.filter(window.isTradablePokemon);
 
     if (myTrades.length === 0) {
       senderContainer.innerHTML = `<p style="font-size:0.65rem; color:#e53e3e; grid-column:1/-1;">No tienes pokémon de intercambio en tu perfil.</p>`;
@@ -225,6 +225,10 @@ async function handleTradeModalNextStep() {
 }
 
 async function submitTradeProposalToDatabase() {
+  if (!window.isTradablePokemon(selectedSenderPkm) || !window.isTradablePokemon(selectedReceiverPkm)) {
+    alert("Los legendarios y míticos no se pueden intercambiar.");
+    return;
+  }
   const supabase = window.supabaseClient;
   try {
     const { error } = await supabase.from(TRADE_TABLE).insert({
@@ -336,7 +340,7 @@ function renderMainPageWishlist() {
 function renderMainPageTrades() {
   const container = $("trade-pool-container");
   container.innerHTML = "";
-  const activeTrades = ownedPokemonPool.filter(p => p.forTrade === true);
+  const activeTrades = ownedPokemonPool.filter(window.isTradablePokemon);
   if (activeTrades.length === 0) {
     container.innerHTML = `<p style="font-size:0.75rem; color:#718096; padding:10px;">No hay Pokémon para intercambio en exhibición.</p>`;
     return;
@@ -462,8 +466,13 @@ function renderModalTradePool() {
   ownedPokemonPool.forEach((poke, idx) => {
     const wrapper = document.createElement("div");
     wrapper.style.cssText = "position:relative; border:1px solid #cbd5e0; padding:4px; text-align:center; background:white; border-radius:6px;";
+    const locked = window.isLegendaryPokemon(poke);
+    if (locked) {
+      wrapper.style.opacity = "0.5";
+      wrapper.title = "Los legendarios y míticos no se pueden intercambiar";
+    }
     wrapper.innerHTML = `
-      <input type="checkbox" style="position:absolute; top:2px; left:2px; scale:0.9;" class="modal-trade-check" data-index="${idx}" ${poke.forTrade ? 'checked' : ''} />
+      <input type="checkbox" style="position:absolute; top:2px; left:2px; scale:0.9;" class="modal-trade-check" data-index="${idx}" ${locked ? 'disabled' : poke.forTrade ? 'checked' : ''} />
       <img src="${poke.sprite}" style="height:35px; object-fit:contain; margin-top:8px;" />
       <div style="font-size:0.6rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${poke.apodo ? `"${poke.apodo}"` : poke.nombre}</div>
     `;

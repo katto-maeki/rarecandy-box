@@ -143,6 +143,29 @@ window.setupLogoutButton = function setupLogoutButton(buttonId = "btn-logout") {
 };
 
 // DESCRIPCIONES DE USO DE ÍTEMS (Inventario: panel de detalle; Tienda: botón ⓘ)
+// ==========================================
+// LEGENDARIOS Y MÍTICOS: no evolucionan ni se intercambian.
+// Misma lista que advent_species (legendary o mythical) en sql/adviento-especies.sql.
+// ==========================================
+const LEGENDARY_IDS = new Set([
+  144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,
+  480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,
+  716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,800,801,802,807,808,809,
+  888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025
+]);
+// Las formas alternas (Giratina Origen, Articuno de Galar...) tienen id propio desde el 10001: se reconocen por el nombre.
+const LEGENDARY_FORMS = /^(articuno|zapdos|moltres|mewtwo|latias|latios|kyogre|groudon|rayquaza|deoxys|dialga|palkia|heatran|giratina|darkrai|shaymin|tornadus|thundurus|landorus|kyurem|keldeo|meloetta|genesect|zygarde|diancie|hoopa|necrozma|magearna|zeraora|zacian|zamazenta|eternatus|urshifu|zarude|calyrex|enamorus|koraidon|miraidon|ogerpon|terapagos)-/i;
+
+window.isLegendaryPokemon = function isLegendaryPokemon(poke) {
+  if (!poke) return false;
+  return LEGENDARY_IDS.has(Number(poke.id)) || (Number(poke.id) > 10000 && LEGENDARY_FORMS.test(String(poke.nombre || "")));
+};
+
+// Pokémon que su dueño puso en intercambio y que sí se pueden intercambiar.
+window.isTradablePokemon = function isTradablePokemon(poke) {
+  return !!poke && poke.forTrade === true && !window.isLegendaryPokemon(poke);
+};
+
 const ITEM_DESCRIPTIONS = {
   egg: "Dependiendo el tiempo que pase en la guardería pokémon, obtendrás pokémon: baby, comunes y raros.",
   evoStone: "Permite evolucionar a Pokémon que requieren una piedra elemental.",

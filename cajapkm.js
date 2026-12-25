@@ -894,11 +894,12 @@ async function openTrainingModal() {
     const select = document.getElementById("train-evolution-select");
     select.innerHTML = '<option value="">Cargando...</option>';
     
-    const evolutions = await getEvolutionOptions(currentTrainingPoke.id, currentTrainingPoke.nombre);
+    const isLegendary = window.isLegendaryPokemon(currentTrainingPoke);
+    const evolutions = isLegendary ? [] : await getEvolutionOptions(currentTrainingPoke.id, currentTrainingPoke.nombre);
     select.innerHTML = '';
 
     if (evolutions.length === 0) {
-        select.innerHTML = '<option value="">No puede evolucionar más</option>';
+        select.innerHTML = `<option value="">${isLegendary ? "Los legendarios y míticos no evolucionan" : "No puede evolucionar más"}</option>`;
         updateTrainingUI(); 
         openModal("modal-train");
         return;
@@ -1083,7 +1084,7 @@ async function handleSaveXPAction() {
 }
 
 async function handleEvolveAction() {
-    if (!isOwnProfile) return;
+    if (!isOwnProfile || window.isLegendaryPokemon(currentTrainingPoke)) return;
     const select = document.getElementById("train-evolution-select");
     const selectedOption = select.options[select.selectedIndex];
     

@@ -195,6 +195,10 @@
   // ==========================================
   // COMPONENTE: MODAL DE REVISIÓN ENTRANTE
   // ==========================================
+  function hasLegendary(trade) {
+    return window.isLegendaryPokemon(trade.sender_pokemon) || window.isLegendaryPokemon(trade.receiver_pokemon);
+  }
+
   async function openViewProposalModal() {
     if (!activeReceivedTradeRow) return;
 
@@ -227,6 +231,11 @@
 
     $("btn-proposal-decline").onclick = () => processTradeResolution("declined");
     $("btn-proposal-accept").onclick = () => processTradeResolution("accepted");
+
+    // Propuestas enviadas antes de la regla: solo se pueden rechazar.
+    const blocked = hasLegendary(row);
+    $("btn-proposal-accept").classList.toggle("hidden", blocked);
+    if (blocked) $("view-proposal-headline").innerHTML += `<br><span style="color:#e53e3e;">Los legendarios y míticos no se pueden intercambiar. Solo puedes rechazar esta propuesta.</span>`;
 
     $("modal-view-proposal").classList.remove("hidden");
   }
@@ -421,6 +430,11 @@
         alert("Propuesta rechazada correctamente.");
         location.reload();
       } catch (err) { console.error(err); }
+      return;
+    }
+
+    if (hasLegendary(activeReceivedTradeRow)) {
+      alert("Los legendarios y míticos no se pueden intercambiar.");
       return;
     }
 

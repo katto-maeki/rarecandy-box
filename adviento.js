@@ -270,7 +270,7 @@
   // ---------- Elegir Pokémon (25 y 31) ----------
   const CHOOSE = {
     baby: { eyebrow: "REGALO DEL 25 · PARA TODOS", title: "Elige tu Pokémon baby", intro: "Elige uno. Llega a tu caja en nivel 1, con género y personalidad al azar. Solo hoy." },
-    legendary: { eyebrow: "REGALO DEL 25 · 15 PROMPTS", title: "Elige tu Pokémon legendario o mítico", intro: "¡Te lo ganaste! Elige cualquier legendario o mítico. Llega a tu caja en nivel 1, con personalidad al azar. Solo hoy." },
+    legendary: { eyebrow: "REGALO DEL 25 · 15 PROMPTS", title: "Elige tu Pokémon legendario o mítico", intro: "¡Te lo ganaste! Elige cualquier legendario o mítico. Llega a tu caja en nivel 1, con personalidad al azar. No podrá evolucionar ni intercambiarse. Solo hoy." },
     shiny: { eyebrow: "REGALO DEL 31 · PARA TODOS", title: "Elige tu Pokémon shiny", intro: "Elige cualquier Pokémon base (sin evoluciones, legendarios, míticos, Ultraentes, Paradoja ni Pokémon de Hisui). Llega a tu caja en nivel 1, shiny, con género y personalidad al azar. Solo hoy." }
   };
   async function openChooser(kind) {

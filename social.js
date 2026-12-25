@@ -333,7 +333,7 @@ async function loadAndRenderTradeMarket() {
         if (Array.isArray(box)) pool.push(...box.filter(p => p));
       });
     }
-    const trades = pool.filter(p => p.forTrade === true);
+    const trades = pool.filter(window.isTradablePokemon);
     if (trades.length === 0) return;
 
     const trainer = userMap[game.id];
