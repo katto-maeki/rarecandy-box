@@ -17,7 +17,7 @@
 --   · Se aceptan narrativas y dibujos (máximo 7 dibujos por participante); no edits.
 --   · 3 fragmentos de Ditto = un Ditto en la caja (se entrega al salir el tercero).
 --   · 25 de diciembre: un Pokémon baby a elección para todos, más un legendario
---     o mítico a elección para quien tenga 15 prompts registrados (no rechazados).
+--     o mítico a elección para quien tenga 15 prompts aprobados.
 --   · 31 de diciembre: un Pokémon shiny a elección para todos. Solo Pokémon base: sin
 --     evoluciones, legendarios, míticos, Ultraentes, Paradoja ni Hisui.
 --   · Los regalos del 25 y del 31 solo se reclaman ese mismo día.
@@ -354,7 +354,13 @@ begin
   return true;
 end $$;
 
--- Prompts registrados (pendientes o aprobados) que cuentan para el legendario.
+-- Prompts aprobados: los únicos que cuentan para el legendario del 25.
+create or replace function public.advent_approved(p_user uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.advent_submissions where user_id = p_user and status = 'approved'
+$$;
+
+-- Prompts registrados (pendientes o aprobados): solo para mostrar el avance.
 create or replace function public.advent_registered(p_user uuid) returns int
 language sql stable security definer set search_path = public as $$
   select count(*)::int from public.advent_submissions where user_id = p_user and status <> 'rejected'
@@ -377,7 +383,7 @@ begin
     'pool_days', to_jsonb(public.advent_pool_days()),
     'admin', v_admin,
     'registered', public.advent_registered(uid),
-    'approved', (select count(*) from public.advent_submissions where user_id = uid and status = 'approved'),
+    'approved', public.advent_approved(uid),
     'pool_size', (select count(*) from public.advent_gift_pool where active),
     'submissions', coalesce((
       select jsonb_agg(jsonb_build_object('id', id, 'prompt', prompt, 'format', format, 'url', url,
@@ -552,7 +558,9 @@ begin
     elsif v_kind = 'legendary' then
       v_day := 25;
       if v_today <> make_date(v_year, 12, 25) then perform public.advent_fail('El regalo del 25 solo se abre el 25 de diciembre.'); end if;
-      if public.advent_registered(uid) < 15 then perform public.advent_fail('El legendario es para quien tiene 15 prompts registrados.'); end if;
+      if public.advent_approved(uid) < 15 then
+        perform public.advent_fail('El legendario es para quien tiene 15 prompts aprobados. Llevas ' || public.advent_approved(uid) || '.');
+      end if;
       if not (v_sp.legendary or v_sp.mythical) then perform public.advent_fail('Ese Pokémon no es legendario ni mítico.'); end if;
     elsif v_kind = 'shiny' then
       v_day := 31;
@@ -601,7 +609,7 @@ end $$;
 
 -- Solo las dos funciones públicas son invocables desde la web.
 revoke all on function public.advent_make_pokemon(int, boolean), public.advent_add_to_box(uuid, jsonb),
-  public.advent_add_item(uuid, text, text, int), public.advent_add_xp(uuid, int), public.advent_log(uuid, text), public.advent_registered(uuid), public.advent_reward_prompt(uuid),
+  public.advent_add_item(uuid, text, text, int), public.advent_add_xp(uuid, int), public.advent_log(uuid, text), public.advent_registered(uuid), public.advent_approved(uuid), public.advent_reward_prompt(uuid),
   public.advent_today(), public.advent_is_admin(), public.advent_fail(text) from public, anon, authenticated;
 revoke all on function public.advent_state(), public.advent_shiny_choices(), public.advent_action(text, jsonb, uuid) from public, anon;
 grant execute on function public.advent_state(), public.advent_shiny_choices(), public.advent_action(text, jsonb, uuid) to authenticated;

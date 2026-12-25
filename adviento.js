@@ -164,7 +164,7 @@
     if (!isPoolDay(day)) {
       const s = dayStatus(day);
       const claimed = day === 25 ? !!gift(25, "baby") : !!gift(31, "shiny");
-      const extra = day === 25 && state.registered >= 15 && !gift(25, "legendary");
+      const extra = day === 25 && state.approved >= 15 && !gift(25, "legendary");
       if (claimed && !extra) return "opened";
       if (s === "today") return "ready";
       return s === "before" ? "locked" : claimed ? "opened" : "expired";
@@ -202,15 +202,15 @@
     $("stat-registered").textContent = state.registered + "/" + state.prompt_days.length;
     $("stat-approved").textContent = state.approved;
     $("stat-opened").textContent = opened;
-    const r = Math.min(state.registered, 15);
+    const r = Math.min(state.approved, 15);
     $("legend-goal-count").textContent = r + "/15";
     $("legend-bar").setAttribute("aria-valuenow", String(r));
     $("legend-bar").querySelector("span").style.width = (r / 15 * 100) + "%";
     const s25 = dayStatus(25), hasLegend = !!gift(25, "legendary");
     // Sin decir qué hay dentro: el contenido del 25 y del 31 es sorpresa.
     $("legend-goal-text").textContent = hasLegend ? "✓ Ya abriste tu regalo extra." :
-      state.registered >= 15 ? (s25 === "after" ? "Tenías 15 prompts, pero el regalo del 25 ya pasó." : s25 === "today" ? "¡Lo tienes! Abre el regalo 25 para descubrirlo." : "¡Lo tienes! El 25 te espera una sorpresa extra.") :
-      s25 === "after" ? "El regalo del 25 ya pasó." : "Registra " + (15 - state.registered) + " prompt(s) más antes de que acabe el 25 para desbloquear una sorpresa extra.";
+      state.approved >= 15 ? (s25 === "after" ? "Tenías 15 prompts aprobados, pero el regalo del 25 ya pasó." : s25 === "today" ? "¡Lo tienes! Abre el regalo 25 para descubrirlo." : "¡Lo tienes! El 25 te espera una sorpresa extra.") :
+      s25 === "after" ? "El regalo del 25 ya pasó." : "Te faltan " + (15 - state.approved) + " prompt(s) aprobados antes de que acabe el 25 para desbloquear una sorpresa extra. Los que están en revisión todavía no cuentan.";
   }
   function render() {
     $("today-label").textContent = todayLabel();
@@ -391,7 +391,7 @@
       if (st === "ready") {
         if (day === 31) return openChooser("shiny");
         if (!gift(25, "baby")) return openChooser("baby");
-        if (state.registered >= 15 && !gift(25, "legendary")) return openChooser("legendary");
+        if (state.approved >= 15 && !gift(25, "legendary")) return openChooser("legendary");
       }
       if (st === "opened") return showOpened(day);
       message((st === "locked" ? "El regalo " + day + " es una sorpresa para todos. Se abre el " + day + " de diciembre." : "El regalo " + day + " solo se podía abrir el " + day + " de diciembre.") +
