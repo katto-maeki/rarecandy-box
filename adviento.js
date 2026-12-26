@@ -223,8 +223,7 @@
     }).join("");
     const feed = (state.feed || []).filter(f => !HIDDEN_FEED_USERS.includes(f.user_id));
     $("prompt-feed").innerHTML = feed.length ? feed.map(f => '<li><span aria-hidden="true">🎁</span><div><strong>' + escape(f.trainer_name) +
-      '</strong> completó el <strong>prompt ' + f.prompt + (PROMPTS[f.prompt] ? ' · ' + escape(PROMPTS[f.prompt]) : '') + '</strong> · ' + escape(f.format) + ' · <a href="' + escape(safeURL(f.url)) +
-      '" target="_blank" rel="noopener noreferrer">Ver ↗</a><small>' + escape(date(f.reviewed_at)) + '</small></div></li>').join("") :
+      '</strong> completó el <strong>prompt ' + f.prompt + (PROMPTS[f.prompt] ? ' · ' + escape(PROMPTS[f.prompt]) : '') + '</strong> · ' + escape(f.format) + '<small>' + escape(date(f.reviewed_at)) + '</small></div></li>').join("") :
       '<li class="prompt-feed-empty">Aún no hay prompts aprobados. ¡El primero puede ser el tuyo!</li>';
     const history = state.gifts.slice().sort((a, b) => new Date(b.opened_at) - new Date(a.opened_at));
     $("event-history").innerHTML = history.length ? history.map(g => '<div class="history-row gift-history"><img src="' +
